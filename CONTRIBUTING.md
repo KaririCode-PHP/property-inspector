@@ -13,7 +13,7 @@ composer sbom               # CycloneDX 1.5 SBOM into build/
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-013). Install it once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/latest/download/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

@@ -7,6 +7,14 @@
 | Date | 2026-11-27 |
 | Status | **PASS** — gates green against kariricode/contract 2.12.0 from Packagist, toolchain through kcode (ADR-013); CI runs the same commands |
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone. Cognitive
+complexity, which `tools/complexity.php` measured itself, is the PHPStan
+rule tomasvotruba/cognitive-complexity 1.2.0, added to `devkit.php`; the
+other tool versions do not change.
+
 ## 1. Automated gates (§29.1)
 
 Measured on 2026-11-27 with PHP 8.4.28 and pcov, against kariricode/contract 2.12.0 installed from Packagist through `composer.lock`. The toolchain is the one `devkit.php` pins (PHPUnit 12.5.37, PHPStan 2.3.7, Psalm 6.19.1, PHP-CS-Fixer 3.95.27, Infection 0.29.14), run with the root configs (ADR-013). CI repeats every command on each push to `main`.

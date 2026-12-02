@@ -279,7 +279,7 @@ final class SpecConformanceTest extends TestCase
             self::assertMatchesRegularExpression('/\A\d+\.\d+\.\d+\z/', (string) $tools[$tool], "{$tool} is pinned exactly (§32)");
         }
 
-        foreach (['phpunit.xml.dist', 'phpstan.neon', 'psalm.xml', '.php-cs-fixer.dist.php', 'infection.json5', 'composer.lock', 'devkit.php', 'tools/complexity.php', 'tools/secret-scan.php', 'tools/sbom.php'] as $file) {
+        foreach (['phpunit.xml.dist', 'phpstan.neon', 'psalm.xml', '.php-cs-fixer.dist.php', 'infection.json5', 'composer.lock', 'devkit.php', 'tools/complexity-baseline.json'] as $file) {
             self::assertFileExists(SourceTree::root() . '/' . $file);
         }
     }

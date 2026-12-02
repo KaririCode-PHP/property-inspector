@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // Spec V4.3.3 §29.1 code style: PER Coding Style 3.0 plus PHP 8.4 migration rules (ADR-007).
 $finder = PhpCsFixer\Finder::create()
-    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/tools'])
+    ->in([__DIR__ . '/src', __DIR__ . '/tests'])
     ->name('*.php');
 
 return (new PhpCsFixer\Config())
