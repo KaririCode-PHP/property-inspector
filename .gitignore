@@ -71,3 +71,5 @@ add_static_to_providers.php
 .phpunit.cache/
 .phpunit.result.cache
 .php-cs-fixer.cache
+# CycloneDX SBOM written by composer sbom (kcode sbom)
+/sbom.cdx.json
