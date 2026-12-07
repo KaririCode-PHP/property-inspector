@@ -1,24 +1,39 @@
-# KaririCode PropertyInspector
+# KaririCode Property Inspector
 
-<div align="center">
+[![CI](https://github.com/KaririCode-PHP/property-inspector/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/property-inspector/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/property-inspector)](https://packagist.org/packages/kariricode/property-inspector)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
 
-[![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
-[![PHPStan level max](https://img.shields.io/badge/PHPStan-level%20max-4F46E5)](https://phpstan.org/)
-[![Tests](https://img.shields.io/badge/Tests-75%20passing-22c55e)](docs/quality/QD-V433-COMPLIANCE.md)
-[![ARFA](https://img.shields.io/badge/ARFA-1.3-orange)](https://kariricode.org)
-[![KaririCode Framework](https://img.shields.io/badge/KaririCode-Framework-orange)](https://kariricode.org)
+Finds the properties of an object that carry an attribute, processes them and writes the values back to a copy.
 
-**Attribute-driven property inspection for the KaririCode Framework: one inspector for every processor,
-and copy-on-write change application that works on readonly DPOs. PHP 8.4+.**
+One inspector serves every processor, and changes are applied to a copy of the
+object, so readonly DPOs work.
 
-[Installation](#installation) · [Quick Start](#quick-start) · [Features](#features) · [Pipeline](#the-inspection-pipeline) · [Architecture](#architecture) · [Migrating from 2.x](#migrating-from-2x)
+## Contents
 
-</div>
+- [Overview](#overview)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [The inspection pipeline](#the-inspection-pipeline)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Conformance](#conformance)
+- [Upgrading](#upgrading)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
 
----
+## Overview
 
-## The Problem
+### The problem
 
 Every processor that reads declarations from an object (a sanitizer, a validator, a transformer) ends up writing the same reflection loop, and none of them can write the result back to a readonly DPO:
 
@@ -32,7 +47,7 @@ foreach ((new ReflectionClass($dto))->getProperties() as $property) {
 }
 ```
 
-## The Solution
+### The solution
 
 The contracts live in `kariricode/contract`. This package implements them, and a processor depends on the contract only:
 
@@ -57,7 +72,23 @@ final readonly class Sanitizer
 }
 ```
 
----
+## Features
+
+### One inspector for every processor
+
+The attribute class is an argument of `inspect()`, so a single `ReflectionPropertyInspector` serves the sanitizer, the validator and the transformer. Matching uses `IS_INSTANCEOF`, so passing an interface selects every attribute that implements it.
+
+### Copy-on-write for readonly DPOs
+
+`ReflectionChangeApplier::applyChanges()` returns a new instance and never writes to the original. Unchanged state is copied as stored, every storage slot exactly once: a parent's private properties are included, and a property redeclared by a subclass is copied once. Changed properties are assigned, so their set hooks run. The constructor does not run, so validate the copy (ADR-006).
+
+### Reflection caching
+
+Reflection metadata and attribute instances are cached per class and attribute class. Values are read on every call, never cached. `clearCache()` empties the cache.
+
+### Exceptions that keep their family
+
+The package's own failures are `Runtime` faults with stable codes (2503–2523), and their messages never echo input (ADR-011). An exception thrown by your handler, for example a `Validation`, reaches the caller unchanged and still maps to a 422 at the edge (ADR-010).
 
 ## Requirements
 
@@ -65,8 +96,6 @@ final readonly class Sanitizer
 |---|---|
 | PHP | 8.4 or higher |
 | kariricode/contract | ^2.12 |
-
----
 
 ## Installation
 
@@ -86,9 +115,7 @@ $container->instance(PropertyInspector::class, new ReflectionPropertyInspector()
 $container->instance(PropertyChangeApplier::class, new ReflectionChangeApplier());
 ```
 
----
-
-## Quick Start
+## Usage
 
 Sanitize a readonly DPO: inspect it, process what the handler collected, write the result to a copy.
 
@@ -151,29 +178,7 @@ echo $clean->email;   // walmir@kariricode.org
 echo $signUp->email;  // ' Walmir@KaririCode.org ' (the original is untouched)
 ```
 
----
-
-## Features
-
-### One inspector for every processor
-
-The attribute class is an argument of `inspect()`, so a single `ReflectionPropertyInspector` serves the sanitizer, the validator and the transformer. Matching uses `IS_INSTANCEOF`, so passing an interface selects every attribute that implements it.
-
-### Copy-on-write for readonly DPOs
-
-`ReflectionChangeApplier::applyChanges()` returns a new instance and never writes to the original. Unchanged state is copied as stored, every storage slot exactly once: a parent's private properties are included, and a property redeclared by a subclass is copied once. Changed properties are assigned, so their set hooks run. The constructor does not run, so validate the copy (ADR-006).
-
-### Reflection caching
-
-Reflection metadata and attribute instances are cached per class and attribute class. Values are read on every call, never cached. `clearCache()` empties the cache.
-
-### Exceptions that keep their family
-
-The package's own failures are `Runtime` faults with stable codes (2503–2523), and their messages never echo input (ADR-011). An exception thrown by your handler, for example a `Validation`, reaches the caller unchanged and still maps to a 422 at the edge (ADR-010).
-
----
-
-## The Inspection Pipeline
+## The inspection pipeline
 
 ```
 inspect($dpo, Sanitize::class, $handler)
@@ -188,8 +193,6 @@ applyChanges($dpo, $changes)
   └─ copy every storage slot once, raw    (no set hooks)
   └─ assign each change                   (set hooks run; \Error → 2522)
 ```
-
----
 
 ## Architecture
 
@@ -229,9 +232,7 @@ src/
 
 Index of all documents: [docs/README.md](docs/README.md).
 
----
-
-## Integration with the KaririCode Ecosystem
+## Ecosystem
 
 | Package | Role |
 |---|---|
@@ -240,21 +241,7 @@ Index of all documents: [docs/README.md](docs/README.md).
 
 Spec V4.3.3 §31 routes coupling between components through `kariricode/contract`. On Packagist, as of 2026-10-27, kariricode/sanitizer 1.2.3 and kariricode/validator 1.0.0 still require the 2.x line directly.
 
----
-
-## Migrating from 2.x
-
-3.0 is a major release; see [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
-
-- depend on `kariricode/contract:^2.12`;
-- pass the attribute class to `inspect()`;
-- make handlers implement `handleAttribute(): void` only;
-- write back with `applyChanges()`, which returns a copy;
-- catch your own handler's exceptions, because they are no longer wrapped.
-
----
-
-## Project Stats
+## Conformance
 
 | Metric | Value |
 |---|---|
@@ -268,7 +255,42 @@ Spec V4.3.3 §31 routes coupling between components through `kariricode/contract
 
 Measured locally on 2026-10-27 against kariricode/contract 2.12.0 built from its sources; details in [QD-V433](docs/quality/QD-V433-COMPLIANCE.md).
 
----
+## Upgrading
+
+3.0 is a major release; see [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
+
+- depend on `kariricode/contract:^2.12`;
+- pass the attribute class to `inspect()`;
+- make handlers implement `handleAttribute(): void` only;
+- write back with `applyChanges()`, which returns a copy;
+- catch your own handler's exceptions, because they are no longer wrapped.
+
+## Development
+
+The tools come from
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`); nothing
+is in `require-dev`.
+
+```bash
+composer install    # the runtime dependencies
+kcode init          # the toolchain pinned in devkit.php, into .kcode/
+composer test       # the test suites
+composer infection  # mutation testing
+composer security   # Composer audit and the secret scan
+composer sbom       # CycloneDX SBOM
+```
+
+## Documentation
+
+- [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
+- [Architecture decision records](docs/adr) (13)
+- [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
+- [Documentation — kariricode/property-inspector](docs/README.md)
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
 
 ## Contributing
 
@@ -283,14 +305,14 @@ composer infection   # MSI >= 80% (needs pcov or Xdebug)
 
 Rules and conventions: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
----
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/property-inspector/issues);
+pull requests must pass the CI gates.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT License](LICENSE) © [Walmir Silva](mailto:community@kariricode.org)
-
-<div align="center">
-
-[kariricode.org](https://kariricode.org) · [GitHub](https://github.com/KaririCode-PHP/property-inspector) · [Packagist](https://packagist.org/packages/kariricode/property-inspector)
-
-</div>
+[MIT](LICENSE) © KaririCode Framework
