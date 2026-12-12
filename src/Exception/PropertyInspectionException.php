@@ -41,5 +41,7 @@ use KaririCode\Contract\Exception\Runtime;
  * @see \KaririCode\Contract\Exception\Runtime
  *
  * @since 3.0.0
+ *
+ * @api
  */
 interface PropertyInspectionException extends Runtime {}

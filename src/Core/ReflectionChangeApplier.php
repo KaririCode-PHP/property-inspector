@@ -43,6 +43,8 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  * @see https://wiki.php.net/rfc/readonly_properties_v2
  *
  * @since 3.0.0
+ *
+ * @api
  */
 final readonly class ReflectionChangeApplier implements PropertyChangeApplier
 {
