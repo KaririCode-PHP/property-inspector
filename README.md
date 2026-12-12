@@ -22,6 +22,7 @@ object, so readonly DPOs work.
 - [The inspection pipeline](#the-inspection-pipeline)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Limits](#limits)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
 - [Upgrading](#upgrading)
@@ -243,6 +244,13 @@ Index of all documents: [docs/README.md](docs/README.md).
 | sanitizer, transformer, serializer, validator | Consume the two services through the contract; their handlers implement `PropertyAttributeHandler` |
 
 Spec V4.3.3 §31 routes coupling between components through `kariricode/contract`. On Packagist, as of 2026-10-27, kariricode/sanitizer 1.2.3 and kariricode/validator 1.0.0 still require the 2.x line directly.
+
+## Limits
+
+- Virtual (hook-only) properties have no storage: they are computed on the copy, never copied ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- Objects whose state is not in declared properties, such as enums and internal classes, cannot be copied (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
+- Until the API has generics, static analysis cannot relate the type of an input to the type of its copy ([ADR-008](docs/adr/ADR-008-object-typed-inspection-api.md)).
 
 ## Conformance
 
