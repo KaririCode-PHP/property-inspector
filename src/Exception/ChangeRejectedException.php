@@ -29,6 +29,8 @@ namespace KaririCode\PropertyInspector\Exception;
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/adr/ADR-011-exception-model-3-0.md
  *
  * @since 3.0.0
+ *
+ * @api
  */
 final class ChangeRejectedException extends \RuntimeException implements PropertyInspectionException
 {

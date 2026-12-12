@@ -23,6 +23,7 @@ object, so readonly DPOs work.
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
 - [Conformance](#conformance)
+- [Compatibility](#compatibility)
 - [Upgrading](#upgrading)
 - [Development](#development)
 - [Documentation](#documentation)
@@ -256,6 +257,10 @@ Spec V4.3.3 §31 routes coupling between components through `kariricode/contract
 | Spec / ARFA / ASVS | V4.3.3 / 1.3 Level 1 / 5.0 Level 1 |
 
 Measured locally on 2026-10-27 against kariricode/contract 2.12.0 built from its sources; details in [QD-V433](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Compatibility
+
+The 5 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 3 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
 

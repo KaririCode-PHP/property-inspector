@@ -42,6 +42,8 @@ use KaririCode\PropertyInspector\Exception\InspectionFailedException;
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/spec/SPEC-001-property-inspection-pipeline.md
  *
  * @since 3.0.0
+ *
+ * @api
  */
 final class ReflectionPropertyInspector implements PropertyInspector
 {
