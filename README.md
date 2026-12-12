@@ -38,6 +38,7 @@ object, so readonly DPOs work.
 Every processor that reads declarations from an object (a sanitizer, a validator, a transformer) ends up writing the same reflection loop, and none of them can write the result back to a readonly DPO:
 
 ```php
+// illustrative — the loop every processor writes today, and where it breaks
 foreach ((new ReflectionClass($dto))->getProperties() as $property) {
     foreach ($property->getAttributes(Sanitize::class) as $attribute) {
         $value = $property->getValue($dto);
@@ -106,6 +107,7 @@ composer require kariricode/property-inspector
 Bind the implementations to the contracts once:
 
 ```php
+// illustrative — $container is your application's dependency-injection container
 use KaririCode\Contract\Inspection\PropertyChangeApplier;
 use KaririCode\Contract\Inspection\PropertyInspector;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
