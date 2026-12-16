@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] — 2026-12-16
+
+Declares KaririCode Specification 4.6.0. Nothing in the public API is
+added, removed or renamed.
+
+### Changed
+
+- `composer.json` declares KaririCode Specification 4.6.0
+  (`extra.kariricode.spec`), and `docs/quality/QD-V460-COMPLIANCE.md`
+  records the gates it asks for.
+- Every public type carries one tier of Specification §32.3 (`@api` or
+  `@internal`); the README gains the Compatibility and Limits sections.
+- The PHP examples of the README run in CI (`kcode docs:examples:run`).
+- CI runs KaririCode Devkit 1.8.0 with the Specification 4.6 gates
+  (`spec:check`, `perf:audit`), installs kcode with a verified checksum
+  and pins every action by commit SHA.
+- The README follows the KaririCode layout, with one license line.
+- The composer scripts run kcode's shared checks (complexity, secret scan
+  with its self-test, SBOM) in place of the copies under `tools/`.
+- `SECURITY.md` maps the package to OWASP ASVS 5.0.
+- The release workflow attaches the SBOM that `kcode sbom` writes.
+
 ## [3.0.0] — 2026-11-27
 
 Implements the property inspection contracts of kariricode/contract 2.12.0 and drops the package's own interfaces. Migration guide: [UPGRADE-3.0.md](UPGRADE-3.0.md).
@@ -86,6 +108,7 @@ Implements the property inspection contracts of kariricode/contract 2.12.0 and d
 
 - Dead `setAccessible()` calls (ADR-001).
 
-[3.0.0]: https://github.com/KaririCode-PHP/property-inspector/compare/v2.1.0...HEAD
+[3.0.1]: https://github.com/KaririCode-PHP/property-inspector/compare/v3.0.0...v3.0.1
+[3.0.0]: https://github.com/KaririCode-PHP/property-inspector/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/KaririCode-PHP/property-inspector/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/KaririCode-PHP/property-inspector/compare/v1.2.3...v2.0.0
