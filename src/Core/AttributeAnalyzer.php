@@ -72,7 +72,7 @@ final class AttributeAnalyzer
                 continue;
             }
 
-            $properties[] = new AnalyzedProperty($property->getName(), $property, $this->instantiate($property, $declared));
+            $properties[] = new AnalyzedProperty(name: $property->getName(), reflection: $property, attributes: $this->instantiate($property, $declared));
         }
 
         return new AnalyzedClass($properties);
@@ -88,9 +88,9 @@ final class AttributeAnalyzer
         try {
             return array_map(static fn(\ReflectionAttribute $attribute): object => $attribute->newInstance(), $declared);
         } catch (\Exception $cause) {
-            throw InspectionFailedException::attributeConstructorFailed($property->class, $property->getName(), $cause);
+            throw InspectionFailedException::attributeConstructorFailed(className: $property->class, propertyName: $property->getName(), cause: $cause);
         } catch (\Error $cause) {
-            throw InspectionFailedException::attributeNotInstantiable($property->class, $property->getName(), $cause);
+            throw InspectionFailedException::attributeNotInstantiable(className: $property->class, propertyName: $property->getName(), cause: $cause);
         }
     }
 }

@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [4.0.0] — 2026-12-17
+
+Every call with three or more arguments names them (KaririCode
+Specification §30), and the layout is checked against §31. Breaking only
+for an implementation of `PropertyAttributeHandler` that renames the
+parameters of the interface.
+
+### Changed
+
+- **Breaking for implementations:** a class that implements
+  `PropertyAttributeHandler` keeps the parameter names the interface
+  declares (`$propertyName`, `$attribute`, `$value`).
+  `ReflectionPropertyInspector` calls `handleAttribute()` with named
+  arguments (§30), and PHP binds a named argument by the name the
+  implementation gives. Every handler of the ecosystem (mapper,
+  normalizer, sanitizer, serializer, transformer, validator) already keeps
+  them.
+- 14 calls with three or more arguments in `src/` name them (§30).
+- The lock moves to kariricode/contract 2.16.0.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31, and `NamedArgumentsTest.php` keeps the calls
+  to §30, on every run; the type rule of `SpecConformanceTest` reads a
+  named argument such as `class:` as no declaration.
+
 ## [3.0.1] — 2026-12-16
 
 Declares KaririCode Specification 4.6.0. Nothing in the public API is

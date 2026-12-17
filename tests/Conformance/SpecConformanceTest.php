@@ -394,7 +394,8 @@ final class SpecConformanceTest extends TestCase
             if ($token->is(\T_NAMESPACE)) {
                 $namespace = self::nextName($tokens, $index);
             }
-            if ($token->is([\T_CLASS, \T_INTERFACE, \T_TRAIT, \T_ENUM]) && ! self::previousIs($tokens, $index, [\T_DOUBLE_COLON, \T_NEW])) {
+            // `Foo::class`, `new class` and a named argument such as `class: $class` declare nothing
+            if ($token->is([\T_CLASS, \T_INTERFACE, \T_TRAIT, \T_ENUM]) && ! self::previousIs($tokens, $index, [\T_DOUBLE_COLON, \T_NEW]) && ($tokens[$index + 1] ?? null)?->text !== ':') {
                 $types[] = $namespace . '\\' . self::nextName($tokens, $index);
             }
         }
