@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace KaririCode\PropertyInspector\Exception;
 
+use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\Runtime;
 
 /**
  * Marks every failure this package raises itself, so a caller can catch the
- * package's own faults in one place, the Runtime family of the ecosystem, or
- * the ecosystem root (`Contract\Exception\ExceptionInterface`). Each failure
- * carries a stable code in the range PI-2500–2599 and a message that starts
- * with `[PI_<code>]`.
+ * package's own faults in one place, their family, or the ecosystem root
+ * (`Contract\Exception\ExceptionInterface`). Each failure carries a stable
+ * code in the range PI-2500–2599 and a message that starts with
+ * `[PI_<code>]`.
+ *
+ * Every failure here is a defect of the calling code or of the declarations
+ * it inspects, which only a change of that code fixes: the Configuration
+ * family (Specification 4.8.0 §8.4, E-076), which `Category::of()` of
+ * kariricode/exception reads first. The Runtime family stays a supertype
+ * until 5.0.0 for the callers that catch it (ADR-014).
  *
  * | Code | Raised by                    | Cause                                          |
  * |------|------------------------------|------------------------------------------------|
@@ -38,10 +45,10 @@ use KaririCode\Contract\Exception\Runtime;
  *     }
  *
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/adr/ADR-011-exception-model-3-0.md
- * @see \KaririCode\Contract\Exception\Runtime
+ * @see \KaririCode\Contract\Exception\Configuration
  *
  * @since 3.0.0
  *
  * @api
  */
-interface PropertyInspectionException extends Runtime {}
+interface PropertyInspectionException extends Configuration, Runtime {}

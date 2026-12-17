@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\PropertyInspector\Tests\Unit\Core;
 
 use InvalidArgumentException;
-use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Contract\Exception\Configuration;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
 use KaririCode\PropertyInspector\Tests\Fixture\Counter;
@@ -71,7 +71,7 @@ final class ReflectionChangeApplierTest extends TestCase
             new ReflectionChangeApplier()->applyChanges(self::signUp(), ['audit' => 'forged']);
             self::fail('a parent\'s private property is not part of the class\'s view');
         } catch (ChangeRejectedException $fault) {
-            self::assertInstanceOf(Runtime::class, $fault);
+            self::assertInstanceOf(Configuration::class, $fault);
             self::assertSame(2520, $fault->getCode());
             self::assertInstanceOf(ReflectionException::class, $fault->getPrevious());
         }
@@ -115,7 +115,7 @@ final class ReflectionChangeApplierTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
-    public function anUnknownPropertyIsARuntimeFault(): void
+    public function anUnknownPropertyIsAConfigurationFault(): void
     {
         try {
             new ReflectionChangeApplier()->applyChanges(self::signUp(), ['nickname' => 'w']);
@@ -128,13 +128,13 @@ final class ReflectionChangeApplierTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
-    public function aValueOfTheWrongTypeIsARuntimeFault(): void
+    public function aValueOfTheWrongTypeIsAConfigurationFault(): void
     {
         try {
             new ReflectionChangeApplier()->applyChanges(self::signUp(), ['age' => 'thirty']);
             self::fail('an int property cannot hold a string');
         } catch (ChangeRejectedException $fault) {
-            self::assertInstanceOf(Runtime::class, $fault);
+            self::assertInstanceOf(Configuration::class, $fault);
             self::assertSame(2522, $fault->getCode());
             self::assertInstanceOf(TypeError::class, $fault->getPrevious());
             self::assertStringNotContainsString('thirty', $fault->getMessage(), 'the rejected value is never shown (E-047)');

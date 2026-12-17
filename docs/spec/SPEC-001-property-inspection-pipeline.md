@@ -55,13 +55,13 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 | INV-004 | One `handleAttribute()` per matching attribute instance, a property's attributes in declaration order | `everyMatchingAttributeReachesTheHandlerInDeclarationOrder` |
 | INV-005 | The handler receives the value held during the call; values are never cached; a virtual property is read through its get hook | `theHandlerReceivesTheValueHeldDuringTheCall`, `aVirtualPropertyIsReadThroughItsGetHook` |
 | INV-006 | Inspection never writes to the object | `inspectingNeverWritesToTheObject` |
-| INV-007 | The inspection's own failures (2503, 2506, 2507) are raised before the handler runs | `anAttributeThatCannotBeInstantiatedIsARuntimeFaultRaisedBeforeTheHandlerRuns`, `anUninitializedAnnotatedPropertyIsARuntimeFault` |
+| INV-007 | The inspection's own failures (2503, 2506, 2507) are raised before the handler runs | `anAttributeThatCannotBeInstantiatedIsAConfigurationFaultRaisedBeforeTheHandlerRuns`, `anUninitializedAnnotatedPropertyIsAConfigurationFault` |
 | INV-008 | An exception thrown by the handler, or by the object's hooks, propagates unchanged (ADR-010) | `anExceptionFromTheHandlerKeepsItsFamily`, `anExceptionFromASetHookPropagatesUnchanged` |
 | INV-009 | Analysis is cached per class and attribute class; attribute instances are shared until `clearCache()` and must not be changed | `attributeInstancesAreSharedUntilTheCacheIsCleared`, `eachAttributeClassIsAnalyzedOnItsOwn` |
 | INV-010 | `applyChanges()` returns a new instance, also for an empty change set, and never writes to its argument | `anEmptyChangeSetStillYieldsANewEqualInstance`, `theCopyHoldsTheChangesAndTheReadonlyOriginalIsUntouched` |
 | INV-011 | Unchanged state is copied as stored, without set hooks, every storage slot exactly once: a parent's private properties included, a redeclared property once, virtual properties skipped | `unchangedStateIsCopiedIncludingAParentsPrivateProperties`, `aPropertyRedeclaredByASubclassIsWrittenOnce`, `aVirtualPropertyIsComputedOnTheCopyNotCopied` |
 | INV-012 | Changes are assigned, so set hooks run; an uninitialized property stays uninitialized unless changed | `aChangeRunsTheSetHookAndACopiedValueDoesNot`, `anUninitializedPropertyStaysUninitializedUnlessChanged` |
-| INV-013 | Names are resolved before anything is written; a rejected change set raises instead of returning a partial copy | `namesAreResolvedBeforeAnyValueIsWritten`, `anUnknownPropertyIsARuntimeFault` |
+| INV-013 | Names are resolved before anything is written; a rejected change set raises instead of returning a partial copy | `namesAreResolvedBeforeAnyValueIsWritten`, `anUnknownPropertyIsAConfigurationFault` |
 
 ## 4. Caching
 
@@ -71,7 +71,7 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 
 ## 5. Error Model
 
-- **Package failures.** Every failure the package raises implements `Exception\PropertyInspectionException`, which extends `Contract\Exception\Runtime` (ADR-011).
+- **Package failures.** Every failure the package raises implements `Exception\PropertyInspectionException`, which extends `Contract\Exception\Configuration`: each is a defect of the calling code or of its declarations (Specification 4.8.1 §8.4, E-076). It keeps `Runtime` as a supertype until 5.0.0 (ADR-011, ADR-014). Each failure carries `$className` and `$propertyName` as typed data.
 - **Messages.** They read `[PI_<code>] <detail>`. They never contain the cause's message or a rejected value; the cause stays available as previous (E-047).
 - **Range.** Declared in `composer.json` as `PI-2500–2599`; pending registration in the ecosystem registry.
 
@@ -104,7 +104,7 @@ Migration from 2.x: UPGRADE-3.0.md. Today's dependents, checked on Packagist on 
 | Package | Constraint | Use |
 |---|---|---|
 | php | ^8.4 | runtime: `ReflectionProperty::getRawValue()`, `setRawValue()` and `isVirtual()` |
-| kariricode/contract | ^2.12 | the implemented interfaces and the `Runtime` family |
+| kariricode/contract | ^2.12 | the implemented interfaces and the `Configuration` family (`Runtime` until 5.0.0) |
 
 ## 8. Conformance
 
