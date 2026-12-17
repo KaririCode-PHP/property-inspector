@@ -1,8 +1,8 @@
 # QD-V460-COMPLIANCE: kariricode/property-inspector
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of `main` at `809d815031c1fa92fe7bb9a40f5c70fa110c4c13`
-(2026-12-17), [run 49965247382](https://github.com/KaririCode-PHP/property-inspector/actions/runs/49965247382), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `ee86f95d2034dd91369c61d462bd77d5c7e3a388`
+(2026-12-17), [run 49969193938](https://github.com/KaririCode-PHP/property-inspector/actions/runs/49969193938), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
 tools locked in `devkit.lock`. The component version is 4.0.0, released
@@ -31,7 +31,7 @@ PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` ([run 49965247382](https://github.com/KaririCode-PHP/property-inspector/actions/runs/49965247382)).
+CI repeats every row above on each push to `main` ([run 49969193938](https://github.com/KaririCode-PHP/property-inspector/actions/runs/49969193938)).
 
 ## Not automated
 
