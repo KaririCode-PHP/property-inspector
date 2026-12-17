@@ -9,6 +9,9 @@ parameters:
     level: max
     paths:
         - src
+    # kcode installs the parser the conformance tests read src/ with.
+    scanDirectories:
+        - .kcode/vendor/nikic/php-parser/lib
     cognitive_complexity:
         function: 15
         class: 1000

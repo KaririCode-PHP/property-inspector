@@ -55,13 +55,13 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
         $targets = $this->targets($class, $changes);
         $copy = $this->blank($class);
 
-        $this->copyStoredState($class, $object, $copy, $targets);
+        $this->copyStoredState(class: $class, source: $object, copy: $copy, targets: $targets);
 
         foreach ($targets as $name => $property) {
             try {
                 $property->setValue($copy, $changes[$name]);
             } catch (\Error $cause) {
-                throw ChangeRejectedException::valueRejected($class->getName(), $name, $cause);
+                throw ChangeRejectedException::valueRejected(className: $class->getName(), propertyName: $name, cause: $cause);
             }
         }
 
@@ -95,7 +95,7 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
         try {
             $property = $class->getProperty($propertyName);
         } catch (\ReflectionException $cause) {
-            throw ChangeRejectedException::unknownProperty($class->getName(), $propertyName, $cause);
+            throw ChangeRejectedException::unknownProperty(className: $class->getName(), propertyName: $propertyName, cause: $cause);
         }
 
         if ($property->isStatic()) {

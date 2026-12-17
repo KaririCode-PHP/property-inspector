@@ -56,7 +56,7 @@ final class ReflectionPropertyInspector implements PropertyInspector
     {
         foreach ($this->read($object, $attributeClass) as $reading) {
             foreach ($reading[0]->attributes as $attribute) {
-                $handler->handleAttribute($reading[0]->name, $attribute, $reading[1]);
+                $handler->handleAttribute(propertyName: $reading[0]->name, attribute: $attribute, value: $reading[1]);
             }
         }
     }

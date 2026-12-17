@@ -42,7 +42,7 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
 
     private function __construct(int $code, string $detail, ?\Throwable $previous = null)
     {
-        parent::__construct(\sprintf('[PI_%d] %s', $code, $detail), $code, $previous);
+        parent::__construct(message: \sprintf('[PI_%d] %s', $code, $detail), code: $code, previous: $previous);
     }
 
     /**
@@ -52,9 +52,9 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
     public static function unknownProperty(string $className, string $propertyName, ?\ReflectionException $cause = null): self
     {
         return new self(
-            self::CODE_UNKNOWN_PROPERTY,
-            \sprintf('%s has no writable property %s.', $className, self::describe($propertyName)),
-            $cause,
+            code: self::CODE_UNKNOWN_PROPERTY,
+            detail: \sprintf('%s has no writable property %s.', $className, self::describe($propertyName)),
+            previous: $cause,
         );
     }
 
@@ -73,9 +73,9 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
     public static function valueRejected(string $className, string $propertyName, \Error $cause): self
     {
         return new self(
-            self::CODE_VALUE_REJECTED,
-            \sprintf('%s::$%s rejects the new value.', $className, $propertyName),
-            $cause,
+            code: self::CODE_VALUE_REJECTED,
+            detail: \sprintf('%s::$%s rejects the new value.', $className, $propertyName),
+            previous: $cause,
         );
     }
 
@@ -86,9 +86,9 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
     public static function notCopyable(string $className, \Throwable $cause): self
     {
         return new self(
-            self::CODE_NOT_COPYABLE,
-            \sprintf('Instances of %s cannot be copied without running a constructor.', $className),
-            $cause,
+            code: self::CODE_NOT_COPYABLE,
+            detail: \sprintf('Instances of %s cannot be copied without running a constructor.', $className),
+            previous: $cause,
         );
     }
 

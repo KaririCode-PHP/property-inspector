@@ -39,7 +39,7 @@ final class InspectionFailedException extends \RuntimeException implements Prope
 
     private function __construct(int $code, string $detail, ?\Throwable $previous = null)
     {
-        parent::__construct(\sprintf('[PI_%d] %s', $code, $detail), $code, $previous);
+        parent::__construct(message: \sprintf('[PI_%d] %s', $code, $detail), code: $code, previous: $previous);
     }
 
     /**
@@ -49,18 +49,18 @@ final class InspectionFailedException extends \RuntimeException implements Prope
     public static function attributeNotInstantiable(string $className, string $propertyName, \Error $cause): self
     {
         return new self(
-            self::CODE_ATTRIBUTE_NOT_INSTANTIABLE,
-            \sprintf('An attribute declared on %s::$%s cannot be instantiated.', $className, $propertyName),
-            $cause,
+            code: self::CODE_ATTRIBUTE_NOT_INSTANTIABLE,
+            detail: \sprintf('An attribute declared on %s::$%s cannot be instantiated.', $className, $propertyName),
+            previous: $cause,
         );
     }
 
     public static function attributeConstructorFailed(string $className, string $propertyName, \Exception $cause): self
     {
         return new self(
-            self::CODE_ATTRIBUTE_CONSTRUCTOR_FAILED,
-            \sprintf('The constructor of an attribute declared on %s::$%s threw an exception.', $className, $propertyName),
-            $cause,
+            code: self::CODE_ATTRIBUTE_CONSTRUCTOR_FAILED,
+            detail: \sprintf('The constructor of an attribute declared on %s::$%s threw an exception.', $className, $propertyName),
+            previous: $cause,
         );
     }
 
