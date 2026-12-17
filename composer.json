@@ -51,6 +51,7 @@
         "cs-fix": "kcode cs:fix",
         "complexity": "kcode complexity src tools/complexity-baseline.json",
         "perf-audit": "kcode perf:audit",
+        "perf-cachegrind": "kcode --no-docker perf:cachegrind",
         "secret-scan": "kcode secret:scan",
         "sbom": "kcode sbom sbom.cdx.json",
         "infection": "kcode run infection --threads=max --no-progress --show-mutations",

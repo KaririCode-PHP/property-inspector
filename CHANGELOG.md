@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [4.1.1] — 2026-12-17
+
+### Added
+
+- Instruction lanes `property-inspect` and `property-apply`, counted with
+  OPcache with and without the JIT, their baseline in
+  `tools/quality/devkit-instructions.json` and `composer perf-cachegrind`:
+  validation, sanitization and transformation run `inspect()` and
+  `applyChanges()` for every request, so Specification 4.8.1 §13.4 (E-078)
+  asks for them, which 4.1.0 left out
+  ([ADR-015](docs/adr/ADR-015-instruction-lanes-for-the-request-path.md)).
+  No code of `src/` changes.
+
+### Fixed
+
+- The quality record called the instruction gate not required; QD-V480 now
+  records the lanes.
+
 ## [4.1.0] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.1. Its failures move to

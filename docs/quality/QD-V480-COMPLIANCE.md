@@ -20,7 +20,7 @@ tools locked in `devkit.lock`. The component version is 4.1.0, released from thi
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 30 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 8 file(s) in 24 ms, 0 finding(s), 0 accepted by the baseline | pass |
-| Instruction counts | `composer perf-cachegrind` | required on the request path or with a stated performance number (§13.4) | not required: the component is not on the request path and states no performance number | n/a |
+| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4, E-078) | property-inspect 13,543,096 (opcache) and 10,563,406 (jit), property-apply 39,358,096 (opcache) and 28,696,440 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline (local run; ADR-015) | pass |
 | Unit tests | `composer test`, `composer test-conformance` | every suite passes; failOn* set | 87 tests, 348 assertions (62 unit and integration, 25 conformance); `composer security` reruns the 12 of the fail-closed group | pass |
 | Mutation | `composer infection` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
@@ -44,7 +44,11 @@ set is `@PER-CS3.0`, which the specification accepts.
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` ([run 50114329028](https://github.com/KaririCode-PHP/property-inspector/actions/runs/50114329028)).
+CI repeats every row above but the instruction counts on each push to
+`main` ([run 50114329028](https://github.com/KaririCode-PHP/property-inspector/actions/runs/50114329028)). CI does not install Valgrind: `composer
+perf-cachegrind` runs where it is installed, against the baseline in
+`tools/quality/devkit-instructions.json` (PHP 8.4.28, OPcache with and
+without the JIT; ADR-015).
 
 ## Not automated
 

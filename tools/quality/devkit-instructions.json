@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "property-apply/jit": {
+            "instructions": 28696440,
+            "ratio": null
+        },
+        "property-apply/opcache": {
+            "instructions": 39358096,
+            "ratio": null
+        },
+        "property-inspect/jit": {
+            "instructions": 10563406,
+            "ratio": null
+        },
+        "property-inspect/opcache": {
+            "instructions": 13543096,
+            "ratio": null
+        }
+    }
+}
