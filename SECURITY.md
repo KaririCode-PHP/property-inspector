@@ -2,7 +2,7 @@
 
 Report vulnerabilities privately to community@kariricode.org, not in a public issue. Include the affected version, a description and, if possible, a reproduction.
 
-**Supported versions:** the latest 3.x release. The 2.x line receives security fixes until consumers have migrated (UPGRADE-3.0.md).
+**Supported versions:** the latest 4.x release.
 
 Security-relevant behaviour:
 
