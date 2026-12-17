@@ -14,7 +14,9 @@ namespace KaririCode\PropertyInspector\Exception;
  * as previous and never copied into the message, and the rejected value is
  * never shown (Spec V4.3.3 E-047). A property name comes from the caller's
  * change set, so it appears in the message only when it is a plain ASCII
- * identifier; anything else is reported as an invalid name.
+ * identifier; anything else is reported as an invalid name. A handler reads
+ * the class and the property from `$className` and `$propertyName`, never
+ * from the message (Specification 4.8.0 §8.4).
  *
  * Thread-safety: immutable once created.
  *
@@ -40,9 +42,17 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
     private const int CODE_NOT_COPYABLE = 2523;
     private const string IDENTIFIER = '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/D';
 
-    private function __construct(int $code, string $detail, ?\Throwable $previous = null)
-    {
-        parent::__construct(message: \sprintf('[PI_%d] %s', $code, $detail), code: $code, previous: $previous);
+    /**
+     * @param string      $className    the class of the object the change set was meant for
+     * @param string|null $propertyName the property the change set named, as given; null when the class itself cannot be copied
+     */
+    private function __construct(
+        int $code,
+        public readonly string $className,
+        public readonly ?string $propertyName = null,
+        ?\Throwable $previous = null,
+    ) {
+        parent::__construct(message: \sprintf('[PI_%d] %s', $code, self::rule(code: $code, className: $className, propertyName: $propertyName)), code: $code, previous: $previous);
     }
 
     /**
@@ -51,19 +61,12 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
      */
     public static function unknownProperty(string $className, string $propertyName, ?\ReflectionException $cause = null): self
     {
-        return new self(
-            code: self::CODE_UNKNOWN_PROPERTY,
-            detail: \sprintf('%s has no writable property %s.', $className, self::describe($propertyName)),
-            previous: $cause,
-        );
+        return new self(code: self::CODE_UNKNOWN_PROPERTY, className: $className, propertyName: $propertyName, previous: $cause);
     }
 
     public static function staticProperty(string $className, string $propertyName): self
     {
-        return new self(
-            self::CODE_STATIC_PROPERTY,
-            \sprintf('%s::$%s is static and is not part of an instance.', $className, $propertyName),
-        );
+        return new self(code: self::CODE_STATIC_PROPERTY, className: $className, propertyName: $propertyName);
     }
 
     /**
@@ -72,11 +75,7 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
      */
     public static function valueRejected(string $className, string $propertyName, \Error $cause): self
     {
-        return new self(
-            code: self::CODE_VALUE_REJECTED,
-            detail: \sprintf('%s::$%s rejects the new value.', $className, $propertyName),
-            previous: $cause,
-        );
+        return new self(code: self::CODE_VALUE_REJECTED, className: $className, propertyName: $propertyName, previous: $cause);
     }
 
     /**
@@ -85,11 +84,18 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
      */
     public static function notCopyable(string $className, \Throwable $cause): self
     {
-        return new self(
-            code: self::CODE_NOT_COPYABLE,
-            detail: \sprintf('Instances of %s cannot be copied without running a constructor.', $className),
-            previous: $cause,
-        );
+        return new self(code: self::CODE_NOT_COPYABLE, className: $className, previous: $cause);
+    }
+
+    /** The rule each code states; a property name from the change set shows only as a plain identifier. */
+    private static function rule(int $code, string $className, ?string $propertyName): string
+    {
+        return match ($code) {
+            self::CODE_UNKNOWN_PROPERTY => \sprintf('%s has no writable property %s.', $className, self::describe($propertyName ?? '')),
+            self::CODE_STATIC_PROPERTY => \sprintf('%s::$%s is static and is not part of an instance.', $className, $propertyName ?? ''),
+            self::CODE_VALUE_REJECTED => \sprintf('%s::$%s rejects the new value.', $className, $propertyName ?? ''),
+            default => \sprintf('Instances of %s cannot be copied without running a constructor.', $className),
+        };
     }
 
     private static function describe(string $propertyName): string

@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Finds the properties of an object that carry an attribute, processes them and writes the values back to a copy.
 
@@ -91,7 +92,7 @@ Reflection metadata and attribute instances are cached per class and attribute c
 
 ### Exceptions that keep their family
 
-The package's own failures are `Runtime` faults with stable codes (2503–2523), and their messages never echo input (ADR-011). An exception thrown by your handler, for example a `Validation`, reaches the caller unchanged and still maps to a 422 at the edge (ADR-010).
+The package's own failures are `Configuration` faults, defects of the calling code or of its declarations, with stable codes (2503–2523), typed `$className` and `$propertyName`, and messages that never echo input (ADR-011, ADR-014). Until 5.0.0 they also stay in `Runtime`, for the callers that catch it. An exception thrown by your handler, for example a `Validation`, reaches the caller unchanged and still maps to a 422 at the edge (ADR-010).
 
 ## Requirements
 
@@ -218,7 +219,7 @@ src/
 │   ├── AnalyzedClass.php                 internal Value Object
 │   └── AnalyzedProperty.php              internal Value Object
 └── Exception/
-    ├── PropertyInspectionException.php   marker interface, extends Contract\Exception\Runtime
+    ├── PropertyInspectionException.php   marker interface, extends Contract\Exception\Configuration (and Runtime until 5.0.0)
     ├── InspectionFailedException.php     2503, 2506, 2507
     └── ChangeRejectedException.php       2520–2523
 ```
@@ -232,7 +233,8 @@ src/
 | `object` parameters | The domain is any object | [ADR-008](docs/adr/ADR-008-object-typed-inspection-api.md) |
 | Implement kariricode/contract 2.12 | Consumers depend on the contract only (§31) | [ADR-009](docs/adr/ADR-009-ecosystem-contract-alignment-3-0.md) |
 | Handler and hook exceptions propagate | A `Validation` stays a 422 | [ADR-010](docs/adr/ADR-010-handler-and-hook-exceptions-propagate.md) |
-| Runtime family, stable codes, E-047 messages | One catchable family; no input in messages | [ADR-011](docs/adr/ADR-011-exception-model-3-0.md) |
+| Stable codes, E-047 messages | One catchable marker; no input in messages | [ADR-011](docs/adr/ADR-011-exception-model-3-0.md) |
+| Configuration family, typed data, one code per class in 5.0.0 | The family says who fixes it (E-076); a handler reads names, not messages | [ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md) |
 | P5 by delegation (proposed) | Inspection runs inside a processor's operation | [ADR-012](docs/adr/ADR-012-observability-by-delegation.md) |
 
 ### Specifications
@@ -254,7 +256,7 @@ Spec V4.3.3 §31 routes coupling between components through `kariricode/contract
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Metric | Value |
 |---|---|
@@ -301,6 +303,7 @@ composer sbom       # CycloneDX SBOM
 
 - [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
 - [Architecture decision records](docs/adr) (13)
+- [QD-V480-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
 - [Documentation — kariricode/property-inspector](docs/README.md)

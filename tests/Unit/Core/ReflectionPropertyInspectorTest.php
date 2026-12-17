@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\PropertyInspector\Tests\Unit\Core;
 
-use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\Validation;
 use KaririCode\PropertyInspector\Core\AnalyzedClass;
 use KaririCode\PropertyInspector\Core\AnalyzedProperty;
 use KaririCode\PropertyInspector\Core\AttributeAnalyzer;
 use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\PropertyInspector\Exception\InspectionFailedException;
+use KaririCode\PropertyInspector\Exception\PropertyInspectionException;
 use KaririCode\PropertyInspector\Tests\Fixture\Attribute\ClassOnly;
 use KaririCode\PropertyInspector\Tests\Fixture\Attribute\Rule;
 use KaririCode\PropertyInspector\Tests\Fixture\Attribute\Sanitize;
@@ -101,7 +102,7 @@ final class ReflectionPropertyInspectorTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
-    public function anUninitializedAnnotatedPropertyIsARuntimeFault(): void
+    public function anUninitializedAnnotatedPropertyIsAConfigurationFault(): void
     {
         $collector = new RuleCollector();
 
@@ -109,7 +110,7 @@ final class ReflectionPropertyInspectorTest extends TestCase
             new ReflectionPropertyInspector()->inspect(new HalfBuilt(), Sanitize::class, $collector);
             self::fail('an uninitialized annotated property must not pass');
         } catch (InspectionFailedException $fault) {
-            self::assertInstanceOf(Runtime::class, $fault);
+            self::assertInstanceOf(Configuration::class, $fault);
             self::assertSame(2507, $fault->getCode());
             self::assertSame('[PI_2507] ' . HalfBuilt::class . '::$name carries a matching attribute but is not initialized.', $fault->getMessage());
         }
@@ -119,7 +120,7 @@ final class ReflectionPropertyInspectorTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
-    public function anAttributeThatCannotBeInstantiatedIsARuntimeFaultRaisedBeforeTheHandlerRuns(): void
+    public function anAttributeThatCannotBeInstantiatedIsAConfigurationFaultRaisedBeforeTheHandlerRuns(): void
     {
         $collector = new RuleCollector();
 
@@ -144,7 +145,8 @@ final class ReflectionPropertyInspectorTest extends TestCase
         } catch (\Throwable $thrown) {
             self::assertInstanceOf(InvalidEmail::class, $thrown, 'the handler\'s own exception, not a wrapper');
             self::assertInstanceOf(Validation::class, $thrown, 'the edge still sees a 422');
-            self::assertNotInstanceOf(Runtime::class, $thrown, 'not turned into the inspector\'s own family');
+            self::assertNotInstanceOf(PropertyInspectionException::class, $thrown, 'not turned into the inspector\'s own failure');
+            self::assertNotInstanceOf(Configuration::class, $thrown, 'not turned into the inspector\'s own family');
         }
     }
 
@@ -152,7 +154,7 @@ final class ReflectionPropertyInspectorTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
-    public function anAttributeThatCannotTargetPropertiesIsARuntimeFault(): void
+    public function anAttributeThatCannotTargetPropertiesIsAConfigurationFault(): void
     {
         try {
             new ReflectionPropertyInspector()->inspect(new MisplacedDeclaration(), ClassOnly::class, new RuleCollector());

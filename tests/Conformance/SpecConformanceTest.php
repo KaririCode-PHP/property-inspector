@@ -7,14 +7,17 @@ namespace KaririCode\PropertyInspector\Tests\Conformance;
 use KaririCode\Contract\Exception\ExceptionInterface;
 use KaririCode\PropertyInspector\Exception\PropertyInspectionException;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Executable form of the KaririCode Spec V4.3.3 / ARFA 1.3 rules that apply to
- * this component (§4, §8.4, §17, §18, §24, §29, §31, §32).
+ * Executable form of the KaririCode Specification 4.8.1 / ARFA 1.3 rules that
+ * apply to this component (§4, §8.4, §17, §18, §24, §29, §31, §32);
+ * ExceptionShapeTest holds the shape of §8.4 and the names of §18, and
+ * TestNamesTest the test names of §19.8.
  *
- * The one deviation 3.0 keeps is listed in a constant below and justified in
- * ADR-008. Every list is exact: a new violation fails, and so does a fixed
+ * The deviations kept are listed in constants and justified in ADR-008 and
+ * ADR-014. Every list is exact: a new violation fails, and so does a fixed
  * one, until the list is updated together with the ADR.
  */
 #[CoversNothing]
@@ -49,7 +52,8 @@ final class SpecConformanceTest extends TestCase
 
     // ── §29.2 structure ─────────────────────────────────────────────
 
-    public function testEverySourceFileIsStrictAndDeclaresOneTypeMatchingItsPath(): void
+    #[Test]
+    public function everySourceFileIsStrictAndDeclaresOneTypeMatchingItsPath(): void
     {
         $violations = [];
         foreach (SourceTree::sourceFiles() as $relative => $path) {
@@ -64,7 +68,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testNamesCarryNoInterfaceSuffixNorVagueNoun(): void
+    #[Test]
+    public function namesCarryNoInterfaceSuffixNorVagueNoun(): void
     {
         $violations = array_values(array_filter(
             SourceTree::declaredTypes(),
@@ -74,7 +79,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testNoSerializationOrMagicMethodsAndShallowInheritance(): void
+    #[Test]
+    public function noSerializationOrMagicMethodsAndShallowInheritance(): void
     {
         $violations = [];
         foreach (SourceTree::declaredTypes() as $type) {
@@ -96,7 +102,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testConstantsAreTypedAndOverridesAreMarked(): void
+    #[Test]
+    public function constantsAreTypedAndOverridesAreMarked(): void
     {
         $violations = [];
         foreach (SourceTree::declaredTypes() as $type) {
@@ -124,7 +131,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testConcreteClassesAreFinalExceptListedDeviations(): void
+    #[Test]
+    public function concreteClassesAreFinalExceptListedDeviations(): void
     {
         $nonFinal = [];
         foreach (SourceTree::declaredTypes() as $type) {
@@ -139,7 +147,8 @@ final class SpecConformanceTest extends TestCase
 
     // ── §18 antipatterns (exact deviation lists) ────────────────────
 
-    public function testGettersArrayReturnsAndObjectParametersMatchTheDeviationLists(): void
+    #[Test]
+    public function gettersArrayReturnsAndObjectParametersMatchTheDeviationLists(): void
     {
         $getters = $arrays = $objects = [];
         foreach (SourceTree::declaredTypes() as $type) {
@@ -171,7 +180,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame(self::OBJECT_PARAMETER_DEVIATIONS, $objects, 'object parameters (ADR-008)');
     }
 
-    public function testEveryCatchFailsClosed(): void
+    #[Test]
+    public function everyCatchFailsClosed(): void
     {
         $violations = [];
         foreach (SourceTree::sourceFiles() as $relative => $path) {
@@ -188,7 +198,8 @@ final class SpecConformanceTest extends TestCase
 
     // ── §17 documentation ───────────────────────────────────────────
 
-    public function testTypeDocumentationMeetsTheCriteria(): void
+    #[Test]
+    public function typeDocumentationMeetsTheCriteria(): void
     {
         $violations = [];
         foreach (SourceTree::declaredTypes() as $type) {
@@ -214,7 +225,8 @@ final class SpecConformanceTest extends TestCase
 
     // ── §8.4 errors ─────────────────────────────────────────────────
 
-    public function testErrorCodesAreUniqueInsideTheDeclaredRangeAndDocumented(): void
+    #[Test]
+    public function errorCodesAreUniqueInsideTheDeclaredRangeAndDocumented(): void
     {
         $range = (string) (self::composer()['extra']['kariricode']['error-code-range'] ?? '');
         self::assertSame(1, preg_match('/^PI-(\d{4})\x{2013}(\d{4})$/u', $range, $bounds), 'error-code-range');
@@ -237,7 +249,8 @@ final class SpecConformanceTest extends TestCase
         self::assertSame($codes, array_map('intval', $documented[1]), 'SPEC-001 error table');
     }
 
-    public function testEveryExceptionIsFinalAndInExactlyOneContractFamily(): void
+    #[Test]
+    public function everyExceptionIsFinalAndInTheConfigurationFamily(): void
     {
         $classes = self::exceptionClasses();
         self::assertNotEmpty($classes);
@@ -245,7 +258,9 @@ final class SpecConformanceTest extends TestCase
         foreach ($classes as $class) {
             $families = array_values(array_intersect(self::CONTRACT_FAMILIES, $class->getInterfaceNames()));
 
-            self::assertSame(['KaririCode\\Contract\\Exception\\Runtime'], $families, $class->getName());
+            // E-076: a misuse is Configuration, which Category::of() reads first;
+            // Runtime stays a supertype until 5.0.0 for the callers that catch it (ADR-014).
+            self::assertSame(['KaririCode\\Contract\\Exception\\Configuration', 'KaririCode\\Contract\\Exception\\Runtime'], $families, $class->getName());
             self::assertTrue($class->implementsInterface(PropertyInspectionException::class), $class->getName());
             self::assertTrue($class->implementsInterface(ExceptionInterface::class), $class->getName());
             self::assertTrue($class->isFinal(), $class->getName());
@@ -255,12 +270,13 @@ final class SpecConformanceTest extends TestCase
 
     // ── §4 / §31 / §32 metadata, tooling, supply chain ──────────────
 
-    public function testComposerDeclaresG4MetadataAndTheSpecToolchain(): void
+    #[Test]
+    public function composerDeclaresG4MetadataAndTheSpecToolchain(): void
     {
         $composer = self::composer();
 
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 1], 'spec' => '4.6.0', 'error-code-range' => "PI-2500\u{2013}2599"],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 1], 'spec' => '4.8.1', 'error-code-range' => "PI-2500\u{2013}2599"],
             $composer['extra']['kariricode'] ?? null,
             'Spec V4.3.3 §4, gate G4',
         );
@@ -284,7 +300,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testLockIsVersionedButNotDistributedAndWorkflowsArePinned(): void
+    #[Test]
+    public function lockIsVersionedButNotDistributedAndWorkflowsArePinned(): void
     {
         $root = SourceTree::root();
         self::assertStringNotContainsString('composer.lock', SourceTree::read($root . '/.gitignore'));
@@ -300,7 +317,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testTheTreeHasNoScaffoldingArtifacts(): void
+    #[Test]
+    public function theTreeHasNoScaffoldingArtifacts(): void
     {
         $iterator = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator(SourceTree::root(), \FilesystemIterator::SKIP_DOTS),
@@ -318,7 +336,8 @@ final class SpecConformanceTest extends TestCase
 
     // ── documentation layout and references ─────────────────────────
 
-    public function testDocumentationLayoutAndAdrFormat(): void
+    #[Test]
+    public function theDocumentationKeepsItsLayoutAndTheAdrFormat(): void
     {
         $root = SourceTree::root();
         foreach (['README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', 'UPGRADE-3.0.md', 'docs/README.md', 'docs/spec/SPEC-001-property-inspection-pipeline.md', 'docs/quality/QD-V433-COMPLIANCE.md', 'docs/security/THREAT-MODEL.md'] as $file) {
@@ -335,7 +354,8 @@ final class SpecConformanceTest extends TestCase
         }
     }
 
-    public function testEveryAdrAndSpecReferenceResolves(): void
+    #[Test]
+    public function everyAdrAndSpecReferenceResolves(): void
     {
         $root = SourceTree::root();
         $known = [];

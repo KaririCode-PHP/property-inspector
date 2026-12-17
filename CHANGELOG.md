@@ -2,6 +2,43 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [4.1.0] — 2026-12-17
+
+The package declares KaririCode Specification 4.8.1. Its failures move to
+the family of a misuse, keep the one their callers catch, and carry their
+data typed ([ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md)).
+
+### Changed
+
+- `PropertyInspectionException` extends `Contract\Exception\Configuration`:
+  every failure here is a defect of the calling code or of its
+  declarations, which only a change of that code fixes (Specification 4.8.1
+  §8.4, E-076). `Category::of()` reads them as Configuration; they keep
+  `Runtime` as a supertype until 5.0.0, so a `catch (Runtime)` still
+  catches them.
+- `extra.kariricode.spec` is 4.8.1; the README carries the Spec badge.
+- CI and the release workflow install the published kcode 1.9.0 PHAR,
+  pinned by its SHA-256 (`a60e91f4…`).
+- The tests of the conformance suite carry `#[Test]` without the `test`
+  prefix (§19.8); `theTestsHoldOnlyTheSuitesAndWhatTheyShare` was
+  `testsHold…`, a name PHPUnit read as prefixed.
+
+### Added
+
+- `ChangeRejectedException` and `InspectionFailedException` carry `public
+  readonly string $className` and `$propertyName`, null when a class cannot
+  be copied, so a handler reads them without parsing a message (§8.4).
+- `tests/Conformance/ExceptionShapeTest.php` (the shape of §8.4 and the
+  names of §18, with the two classes that keep several codes until 5.0.0
+  listed) and `TestNamesTest.php` (§19.8); ADR-014; QD-V480.
+
+### Deprecated
+
+- The `Runtime` family of the package's failures, removed in 5.0.0, where
+  each of the codes 2503, 2506, 2507 and 2520 to 2523 also gets its own
+  class. **Upgrade note:** catch `PropertyInspectionException` or
+  `Configuration`.
+
 ## [4.0.0] — 2026-12-17
 
 Every call with three or more arguments names them (KaririCode

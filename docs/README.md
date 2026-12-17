@@ -14,8 +14,11 @@
 | [ADR-008](adr/ADR-008-object-typed-inspection-api.md) | `object` parameters on the API | Accepted |
 | [ADR-009](adr/ADR-009-ecosystem-contract-alignment-3-0.md) | Implement kariricode/contract 2.12 in 3.0.0 | Accepted |
 | [ADR-010](adr/ADR-010-handler-and-hook-exceptions-propagate.md) | Handler and hook exceptions propagate unchanged | Accepted |
-| [ADR-011](adr/ADR-011-exception-model-3-0.md) | Exception model of 3.0 | Accepted |
+| [ADR-011](adr/ADR-011-exception-model-3-0.md) | Exception model of 3.0 | Accepted, amended by ADR-014 |
 | [ADR-012](adr/ADR-012-observability-by-delegation.md) | Observability (P5) by delegation | Proposed |
 | [ADR-013](adr/ADR-013-toolchain-through-kcode.md) | Toolchain through KaririCode Devkit with the root configs | Accepted, amends ADR-007 |
+| [ADR-014](adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md) | Specification 4.8.1: the Configuration family, typed data, one code per class in 5.0.0 | Accepted, amends ADR-011 |
+| [QD-V480](quality/QD-V480-COMPLIANCE.md) | Gate results against Specification 4.8.1 | Current |
+| [QD-V460](quality/QD-V460-COMPLIANCE.md) | Gate results against Specification 4.6.0 | Superseded |
 | [QD-V433](quality/QD-V433-COMPLIANCE.md) | Gate results | Pending release |
 | [Threat model](security/THREAT-MODEL.md) | Threats and mitigations | Current |

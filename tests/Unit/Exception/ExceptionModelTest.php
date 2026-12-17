@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\PropertyInspector\Tests\Unit\Exception;
 
+use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\ExceptionInterface;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
@@ -106,14 +107,43 @@ final class ExceptionModelTest extends TestCase
      */
     #[Test]
     #[DataProvider('faults')]
-    public function everyFailureIsInTheRuntimeFamily(\Closure $factory): void
+    public function everyFailureIsAConfigurationFaultThatRuntimeCatchersStillCatch(\Closure $factory): void
     {
         $fault = $factory();
 
         self::assertInstanceOf(PropertyInspectionException::class, $fault);
-        self::assertInstanceOf(Runtime::class, $fault);
+        self::assertInstanceOf(Configuration::class, $fault, 'E-076: a defect of the calling code');
+        self::assertInstanceOf(Runtime::class, $fault, 'kept until 5.0.0 (ADR-014)');
         self::assertInstanceOf(ExceptionInterface::class, $fault);
         self::assertInstanceOf(\RuntimeException::class, $fault);
+    }
+
+    #[Test]
+    public function aRejectedChangeNamesItsClassAndPropertyAsTypedData(): void
+    {
+        $unknown = ChangeRejectedException::unknownProperty('App\\SignUp', "x\n<script>");
+        $static = ChangeRejectedException::staticProperty('App\\Counter', 'shared');
+        $rejected = ChangeRejectedException::valueRejected('App\\SignUp', 'age', new \TypeError('cause'));
+        $copy = ChangeRejectedException::notCopyable('App\\Suit', new \Error('cause'));
+
+        self::assertSame(['App\\SignUp', "x\n<script>"], [$unknown->className, $unknown->propertyName], 'the name as given, kept out of the message');
+        self::assertSame(['App\\Counter', 'shared'], [$static->className, $static->propertyName]);
+        self::assertSame(['App\\SignUp', 'age'], [$rejected->className, $rejected->propertyName]);
+        self::assertSame(['App\\Suit', null], [$copy->className, $copy->propertyName]);
+    }
+
+    #[Test]
+    public function aFailedInspectionNamesItsClassAndPropertyAsTypedData(): void
+    {
+        $faults = [
+            InspectionFailedException::attributeNotInstantiable('App\\SignUp', 'email', new \Error('cause')),
+            InspectionFailedException::attributeConstructorFailed('App\\SignUp', 'email', new \RuntimeException('cause')),
+            InspectionFailedException::uninitializedProperty('App\\SignUp', 'email'),
+        ];
+
+        foreach ($faults as $fault) {
+            self::assertSame(['App\\SignUp', 'email'], [$fault->className, $fault->propertyName]);
+        }
     }
 
     #[Test]

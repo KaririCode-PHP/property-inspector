@@ -1,7 +1,7 @@
 name: CI
 
-# Specification 4.6 quality gate (§13.3, §29.1) and §32 supply chain (ADR-007).
-# The toolchain comes from KaririCode Devkit (kcode 1.8.0, pinned by version
+# Specification 4.8 quality gate (§13.3, §29.1) and §32 supply chain (ADR-007).
+# The toolchain comes from KaririCode Devkit (kcode 1.9.0, pinned by version
 # and SHA-256) and runs the root configs (ADR-013).
 # Actions are pinned by full commit SHA because tags can be moved
 # (GHSA-mrrh-fwg8-r2c3 / CVE-2025-30066). The comment keeps the tag readable.
@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 env:
-  KCODE_VERSION: 1.8.0
-  KCODE_SHA256: ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d
+  KCODE_VERSION: 1.9.0
+  KCODE_SHA256: a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b
 
 jobs:
   quality:

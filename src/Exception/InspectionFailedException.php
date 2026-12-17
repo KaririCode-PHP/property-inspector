@@ -13,7 +13,8 @@ namespace KaririCode\PropertyInspector\Exception;
  * Preconditions: built only through the named factories; the cause, when
  * there is one, is kept as previous and never copied into the message
  * (Spec V4.3.3 E-047). Class and property names come from code, not from
- * input, so they appear in the message.
+ * input, so they appear in the message; a handler reads them from
+ * `$className` and `$propertyName` (Specification 4.8.0 §8.4).
  *
  * Thread-safety: immutable once created.
  *
@@ -37,9 +38,17 @@ final class InspectionFailedException extends \RuntimeException implements Prope
     private const int CODE_ATTRIBUTE_CONSTRUCTOR_FAILED = 2506;
     private const int CODE_UNINITIALIZED_PROPERTY = 2507;
 
-    private function __construct(int $code, string $detail, ?\Throwable $previous = null)
-    {
-        parent::__construct(message: \sprintf('[PI_%d] %s', $code, $detail), code: $code, previous: $previous);
+    /**
+     * @param string $className    the class that declares the property
+     * @param string $propertyName the property whose declaration or state stopped the inspection
+     */
+    private function __construct(
+        int $code,
+        public readonly string $className,
+        public readonly string $propertyName,
+        ?\Throwable $previous = null,
+    ) {
+        parent::__construct(message: \sprintf('[PI_%d] %s', $code, self::rule(code: $code, className: $className, propertyName: $propertyName)), code: $code, previous: $previous);
     }
 
     /**
@@ -48,27 +57,26 @@ final class InspectionFailedException extends \RuntimeException implements Prope
      */
     public static function attributeNotInstantiable(string $className, string $propertyName, \Error $cause): self
     {
-        return new self(
-            code: self::CODE_ATTRIBUTE_NOT_INSTANTIABLE,
-            detail: \sprintf('An attribute declared on %s::$%s cannot be instantiated.', $className, $propertyName),
-            previous: $cause,
-        );
+        return new self(code: self::CODE_ATTRIBUTE_NOT_INSTANTIABLE, className: $className, propertyName: $propertyName, previous: $cause);
     }
 
     public static function attributeConstructorFailed(string $className, string $propertyName, \Exception $cause): self
     {
-        return new self(
-            code: self::CODE_ATTRIBUTE_CONSTRUCTOR_FAILED,
-            detail: \sprintf('The constructor of an attribute declared on %s::$%s threw an exception.', $className, $propertyName),
-            previous: $cause,
-        );
+        return new self(code: self::CODE_ATTRIBUTE_CONSTRUCTOR_FAILED, className: $className, propertyName: $propertyName, previous: $cause);
     }
 
     public static function uninitializedProperty(string $className, string $propertyName): self
     {
-        return new self(
-            self::CODE_UNINITIALIZED_PROPERTY,
-            \sprintf('%s::$%s carries a matching attribute but is not initialized.', $className, $propertyName),
-        );
+        return new self(code: self::CODE_UNINITIALIZED_PROPERTY, className: $className, propertyName: $propertyName);
+    }
+
+    /** The rule each code states; class and property names come from code, not from input. */
+    private static function rule(int $code, string $className, string $propertyName): string
+    {
+        return match ($code) {
+            self::CODE_ATTRIBUTE_NOT_INSTANTIABLE => \sprintf('An attribute declared on %s::$%s cannot be instantiated.', $className, $propertyName),
+            self::CODE_ATTRIBUTE_CONSTRUCTOR_FAILED => \sprintf('The constructor of an attribute declared on %s::$%s threw an exception.', $className, $propertyName),
+            default => \sprintf('%s::$%s carries a matching attribute but is not initialized.', $className, $propertyName),
+        };
     }
 }
