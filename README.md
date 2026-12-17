@@ -236,6 +236,7 @@ src/
 | Stable codes, E-047 messages | One catchable marker; no input in messages | [ADR-011](docs/adr/ADR-011-exception-model-3-0.md) |
 | Configuration family, typed data, one code per class in 5.0.0 | The family says who fixes it (E-076); a handler reads names, not messages | [ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md) |
 | P5 by delegation (proposed) | Inspection runs inside a processor's operation | [ADR-012](docs/adr/ADR-012-observability-by-delegation.md) |
+| Instruction lanes for the request path | Validation and sanitization run it for every request (E-078) | [ADR-015](docs/adr/ADR-015-instruction-lanes-for-the-request-path.md) |
 
 ### Specifications
 
@@ -296,13 +297,22 @@ kcode init          # the toolchain pinned in devkit.php, into .kcode/
 composer test       # the test suites
 composer infection  # mutation testing
 composer security   # Composer audit and the secret scan
+composer perf-cachegrind  # instruction lanes of inspect() and applyChanges() (needs Valgrind)
 composer sbom       # CycloneDX SBOM
 ```
+
+Validation, sanitization and transformation run this package on the request
+path, so `composer perf-cachegrind` keeps the speed of `inspect()` and
+`applyChanges()`: it counts the instructions of the lanes in
+[tools/quality](tools/quality), with OPcache and with the JIT, and fails when
+one grows more than 1% over the baseline committed in
+`tools/quality/devkit-instructions.json` (KaririCode Specification 4.8.1
+§13.4; [ADR-015](docs/adr/ADR-015-instruction-lanes-for-the-request-path.md)).
 
 ## Documentation
 
 - [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
-- [Architecture decision records](docs/adr) (13)
+- [Architecture decision records](docs/adr) (15)
 - [QD-V480-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
