@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/property-inspector
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `e84479c57fdd538ad74f288c582ec65e6e61a8dc`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `de40f1bf46aeae52afa51885822cebcae25581c3`
+(2026-12-17), [run 50114329028](https://github.com/KaririCode-PHP/property-inspector/actions/runs/50114329028), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 4.1.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,7 +19,7 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 30 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 8 file(s) in 19 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 8 file(s) in 24 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | required on the request path or with a stated performance number (§13.4) | not required: the component is not on the request path and states no performance number | n/a |
 | Unit tests | `composer test`, `composer test-conformance` | every suite passes; failOn* set | 87 tests, 348 assertions (62 unit and integration, 25 conformance); `composer security` reruns the 12 of the fail-closed group | pass |
 | Mutation | `composer infection` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
@@ -44,7 +44,7 @@ set is `@PER-CS3.0`, which the specification accepts.
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` (the local run).
+CI repeats every row above on each push to `main` ([run 50114329028](https://github.com/KaririCode-PHP/property-inspector/actions/runs/50114329028)).
 
 ## Not automated
 
