@@ -21,7 +21,7 @@ tools locked in `devkit.lock`. The component version is 4.1.1, released from thi
 | Complexity | `composer complexity` | §13 budgets | 30 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 8 file(s) in 16 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4, E-078) | property-inspect 13,543,096 (opcache) and 10,563,406 (jit), property-apply 39,358,096 (opcache) and 28,696,440 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline (local run; ADR-015) | pass |
-| Unit tests | `composer test`, `composer test-conformance` | every suite passes; failOn* set | 87 tests, 348 assertions (62 unit and integration, 25 conformance); `composer security` reruns the 12 of the fail-closed group | pass |
+| Unit tests | `composer test`, `composer test-conformance` | every suite passes; failOn* set | 87 tests, 355 assertions (62 unit and integration, 25 conformance); `composer security` reruns the 12 of the fail-closed group | pass |
 | Mutation | `composer infection` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (6 passed, 2 warning(s), 0 failed, 0 incomplete) | pass |
