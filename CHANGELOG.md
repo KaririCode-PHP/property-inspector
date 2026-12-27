@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - Adopt the admitted KaririCode DevKit 1.14.0 and its first-party cognitive
-  complexity checks (Specification 4.10.1, E-099/ADR-040), replacing the
+  complexity checks (Specification 4.10.1, E-099), replacing the
   abandoned external rule. CI and release PHAR pins and the tool lock are
   updated; the analysis scope and complexity limits are unchanged.
 
