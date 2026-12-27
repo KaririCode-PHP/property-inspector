@@ -3,19 +3,19 @@
     "php_version": "8.4.28",
     "lanes": {
         "property-apply/jit": {
-            "instructions": 28696440,
+            "instructions": 28521440,
             "ratio": null
         },
         "property-apply/opcache": {
-            "instructions": 39358096,
+            "instructions": 39840099,
             "ratio": null
         },
         "property-inspect/jit": {
-            "instructions": 10563406,
+            "instructions": 10664406,
             "ratio": null
         },
         "property-inspect/opcache": {
-            "instructions": 13543096,
+            "instructions": 13748099,
             "ratio": null
         }
     }
