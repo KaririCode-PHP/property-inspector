@@ -18,9 +18,9 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  * lives in declared properties; each key of $changes names a property the
  * inspector would inspect, and each value fits that property's type. The
  * constructor of the copy does not run, so validate the copy, not the
- * original. Internal classes, internal ancestors and actual dynamic state
- * are refused before allocating a copy (2523). Readonly classes cannot
- * have those shapes.
+ * original. An internal class or ancestor that keeps hidden state (such as
+ * DateTimeImmutable or ArrayObject) and actual dynamic state are refused
+ * before allocating a copy (2523). Readonly classes cannot have those shapes.
  *
  * Thread-safety: stateless; one instance serves every caller.
  *
@@ -92,13 +92,15 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
      * Readonly classes cannot have dynamic properties or an internal ancestor.
      * Internal final classes are refused by native allocation, preserving its cause.
      * For other classes, refuse state that the declared storage-slot copy cannot preserve.
+     * stdClass has no state of its own, and a Throwable keeps all of its state in declared
+     * properties: the copy is complete for both.
      *
      * @param \ReflectionClass<object> $class
      */
     private function requireDeclaredState(\ReflectionClass $class, object $object): void
     {
         for ($declaring = $class; false !== $declaring; $declaring = $declaring->getParentClass()) {
-            if ($declaring->isInternal()) {
+            if ($declaring->isInternal() && \stdClass::class !== $declaring->getName() && ! $object instanceof \Throwable) {
                 throw ChangeRejectedException::notCopyable($class->getName(), new \ReflectionException('The class has internal storage.'));
             }
         }

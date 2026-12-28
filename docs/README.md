@@ -2,7 +2,7 @@
 
 | Document | Purpose | Status |
 |---|---|---|
-| [SPEC-001](spec/SPEC-001-property-inspection-pipeline.md) | Pipeline, contracts, invariants, error codes | Final for 3.0.0 |
+| [SPEC-001](spec/SPEC-001-property-inspection-pipeline.md) | Pipeline, contracts, invariants, error codes | Final |
 | [UPGRADE-3.0](../UPGRADE-3.0.md) | Migration from 2.x | Current |
 | [ADR-001](adr/ADR-001-remove-setaccessible-dead-code.md) | Remove `setAccessible()` dead code | Accepted |
 | [ADR-002](adr/ADR-002-add-clearcache-to-interface.md) | `clearCache()` on the contract | Superseded by ADR-009 |

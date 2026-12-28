@@ -242,6 +242,7 @@ inspect($dpo, Sanitize::class, $handler)
   └─ handler->handleAttribute(name, attribute, value)   once per attribute, declaration order
 
 applyChanges($dpo, $changes)
+  └─ check where the state lives          (hidden or dynamic state → 2523)
   └─ resolve names                        (unknown → 2520, static → 2521)
   └─ newInstanceWithoutConstructor()      (enum or internal final class → 2523)
   └─ copy every storage slot once, raw    (no set hooks)
@@ -252,7 +253,7 @@ applyChanges($dpo, $changes)
 
 - A private property of a parent class is not inspected; it is copied ([SPEC-001](docs/spec/SPEC-001-property-inspection-pipeline.md)).
 - Virtual (hook-only) properties have no storage: they are computed on the copy, never copied ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
-- Objects whose state is not represented entirely by declared user-defined properties (including internal classes, internal ancestors and actual dynamic state), and enums that cannot be instantiated, are rejected (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- Objects whose state is not represented entirely by declared user-defined properties (an internal class or ancestor that keeps hidden state, such as `DateTimeImmutable` or `ArrayObject`, and actual dynamic state), and enums that cannot be instantiated, are rejected (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
 - The copy is shallow with respect to nested objects and references. Keep handlers and hooks free of mutations to shared state.
 - The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
 - `applyChanges()` also writes private and protected properties: take the names from your own code, never from the fields of a request ([SECURITY.md](SECURITY.md)).

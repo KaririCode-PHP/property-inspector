@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 3.0.0 |
+| Version | 4.1.3 |
 | Assurance | OWASP ASVS 5.0 Level 1 (declared in `composer.json`) |
 | Date | 2026-10-27 |
 

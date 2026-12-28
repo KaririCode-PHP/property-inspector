@@ -4,31 +4,33 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [4.1.3] — Unreleased
 
+### Fixed
+
+- `applyChanges()` no longer returns an incomplete copy. It now throws
+  `ChangeRejectedException` (2523) for an object that holds dynamic properties,
+  a `stdClass` with values included, and for an object whose internal class or
+  ancestor keeps hidden state, such as `DateTimeImmutable` or a subclass of
+  `ArrayObject`. Until 4.1.2 the copy lost that state without an error, or
+  failed when it was used. The contract already excluded these objects.
+
 ### Documentation
 
 - The README opens with what the package is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
 - *Upgrading* in the README covers the breaking change of 4.0.0: a handler
   keeps the parameter names of the interface.
-
-### Fixed
-
-- Enforce the existing declared user-defined-state precondition of the
-  copy operation: internal class state, internal ancestors and actual dynamic
-  state are rejected before allocation with existing configuration code 2523
-  and a diagnostic cause. Supported object-copy semantics are unchanged.
-- Make the standalone usage example copy-paste executable and update the
-  conformance and security documentation.
+- The usage example runs as pasted, and the conformance and security documents
+  describe the refusals of `applyChanges()`.
 
 ### Changed
 
-- Adopt the admitted KaririCode DevKit 1.14.0 and its first-party cognitive
+- Adopt KaririCode DevKit 1.14.0 and its first-party cognitive
   complexity checks (Specification 4.10.1, E-099), replacing the
   abandoned external rule. CI and release PHAR pins and the tool lock are
   updated; the analysis scope and complexity limits are unchanged.
 
 - Refresh the instruction baseline exclusively from unchanged main
-  `1eb6a5257301867cc0d0d631f93824de8dddd4aa` using the governed
+  `1eb6a5257301867cc0d0d631f93824de8dddd4aa` using the
   DevKit command, PHP 8.4.28 and Valgrind 3.24.0. Same-path A/B
   measurements are identical for all four lanes; the original baseline
   no longer reproduces within 1% on this build. The workload, modes,

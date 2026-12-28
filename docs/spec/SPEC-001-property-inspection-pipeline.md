@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Component | kariricode/property-inspector 3.0.0 |
-| Status | Final for 3.0.0 |
+| Component | kariricode/property-inspector 4.1.3 |
+| Status | Final |
 | Standards | KaririCode Spec V4.3.3 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 1 · kariricode/contract 2.12.0 |
 | Date | 2026-10-27 |
 
@@ -62,7 +62,7 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 | INV-011 | Unchanged state is copied as stored, without set hooks, every storage slot exactly once: a parent's private properties included, a redeclared property once, virtual properties skipped | `unchangedStateIsCopiedIncludingAParentsPrivateProperties`, `aPropertyRedeclaredByASubclassIsWrittenOnce`, `aVirtualPropertyIsComputedOnTheCopyNotCopied` |
 | INV-012 | Changes are assigned, so set hooks run; an uninitialized property stays uninitialized unless changed | `aChangeRunsTheSetHookAndACopiedValueDoesNot`, `anUninitializedPropertyStaysUninitializedUnlessChanged` |
 | INV-013 | Names are resolved before anything is written; a rejected change set raises instead of returning a partial copy | `namesAreResolvedBeforeAnyValueIsWritten`, `anUnknownPropertyIsAConfigurationFault` |
-| INV-014 | State not represented by declared user-defined properties is rejected before allocating a partial copy (2523) | `anInternalNonFinalObjectCannotBeCopied`, `internalAncestorStateCannotBeCopied`, `anObjectWithDynamicStateCannotBeCopied`, `aStandardObjectCannotBeCopied`; a class that permits but does not hold dynamic state remains supported |
+| INV-014 | State not represented by declared user-defined properties is rejected before allocating a partial copy (2523) | `anInternalNonFinalObjectCannotBeCopied`, `internalAncestorStateCannotBeCopied`, `anObjectWithDynamicStateCannotBeCopied`, `aStandardObjectCannotBeCopied`; a class that permits but does not hold dynamic state, a class that extends `stdClass` and a `Throwable` remain supported (`aSubclassOfStdClassWithDeclaredStateIsCopied`, `aThrowableKeepsItsWholeStateInTheCopy`) |
 
 ## 4. Caching
 
@@ -74,7 +74,7 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 
 - **Package failures.** Every failure the package raises implements `Exception\PropertyInspectionException`, which extends `Contract\Exception\Configuration`: each is a defect of the calling code or of its declarations (Specification 4.8.1 §8.4, E-076). It keeps `Runtime` as a supertype until 5.0.0 (ADR-011, ADR-014). Each failure carries `$className` and `$propertyName` as typed data.
 - **Messages.** They read `[PI_<code>] <detail>`. They never contain the cause's message or a rejected value; the cause stays available as previous (E-047).
-- **Range.** Declared in `composer.json` as `PI-2500–2599`; pending registration in the ecosystem registry.
+- **Range.** Declared in `composer.json` as `PI-2500–2599` and registered in the ecosystem registry (`CODE-BLOCKS.md` of kariricode/exception).
 
 | Code | Name | Raised by | Cause |
 |---|---|---|---|

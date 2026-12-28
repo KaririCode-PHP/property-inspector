@@ -88,7 +88,8 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
 
     /**
      * Enums and internal final classes cannot be instantiated without their
-     * constructor.
+     * constructor, and state outside declared properties (hidden in an internal
+     * class, or dynamic) would be missing in the copy.
      */
     public static function notCopyable(string $className, \Throwable $cause): self
     {
@@ -102,7 +103,7 @@ final class ChangeRejectedException extends \RuntimeException implements Propert
             self::CODE_UNKNOWN_PROPERTY => \sprintf('%s has no writable property %s.', $className, self::describe($propertyName ?? '')),
             self::CODE_STATIC_PROPERTY => \sprintf('%s::$%s is static and is not part of an instance.', $className, $propertyName ?? ''),
             self::CODE_VALUE_REJECTED => \sprintf('%s::$%s rejects the new value.', $className, $propertyName ?? ''),
-            default => \sprintf('Instances of %s cannot be copied without running a constructor.', $className),
+            default => \sprintf('Instances of %s cannot be copied: they need their constructor or hold state outside declared properties.', $className),
         };
     }
 

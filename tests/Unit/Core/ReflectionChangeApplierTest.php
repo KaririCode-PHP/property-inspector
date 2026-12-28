@@ -288,6 +288,38 @@ final class ReflectionChangeApplierTest extends TestCase
         self::assertSame('Walmir', $original->name);
     }
 
+    #[Test]
+    public function aSubclassOfStdClassWithDeclaredStateIsCopied(): void
+    {
+        $original = new class (' a@b.org ', 30) extends \stdClass {
+            public function __construct(public string $email, public int $age) {}
+        };
+
+        $copy = new ReflectionChangeApplier()->applyChanges($original, ['email' => 'a@b.org']);
+
+        self::assertSame(['a@b.org', 30], [$copy->email, $copy->age]);
+        self::assertSame(' a@b.org ', $original->email);
+    }
+
+    #[Test]
+    public function aThrowableKeepsItsWholeStateInTheCopy(): void
+    {
+        $cause = new \RuntimeException('the server closed the connection');
+        $original = new class ('order 42 was not saved', 7, $cause, ' acme ') extends \DomainException {
+            public function __construct(string $message, int $code, \Throwable $previous, public string $tenant)
+            {
+                parent::__construct($message, $code, $previous);
+            }
+        };
+
+        $copy = new ReflectionChangeApplier()->applyChanges($original, ['tenant' => 'acme']);
+
+        self::assertSame('acme', $copy->tenant);
+        self::assertSame(['order 42 was not saved', 7, $cause], [$copy->getMessage(), $copy->getCode(), $copy->getPrevious()]);
+        self::assertSame([$original->getLine(), $original->getTrace()], [$copy->getLine(), $copy->getTrace()]);
+        self::assertSame(' acme ', $original->tenant);
+    }
+
     private function assertNotCopyable(object $original): void
     {
         try {
