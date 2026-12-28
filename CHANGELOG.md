@@ -2,6 +2,50 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [4.1.3] — 2026-12-28
+
+### Fixed
+
+- `applyChanges()` no longer drops dynamic or hidden state silently. It now throws
+  `ChangeRejectedException` (2523) for an object that holds dynamic properties,
+  a `stdClass` with values included, and for an object whose internal class or
+  ancestor keeps hidden state, such as `DateTimeImmutable` or a subclass of
+  `ArrayObject`. Until 4.1.2 the copy lost that state without an error, or
+  failed when it was used. The contract already excluded these objects.
+  Exceptions, `stdClass` and the other classes of PHP and its bundled
+  extensions without hidden state, such as `CURLFile`, `SessionHandler` or
+  `SoapClient`, and their subclasses are still copied. Any other internal class
+  that is not final is refused, a class of a third-party extension (PECL)
+  included, even when it has no hidden state. For final internal classes nothing
+  changes: PHP itself refuses those that need their own allocation.
+  One limit stays as in 4.1.2: a property with a default value that was removed
+  with `unset()` has its default again in the copy.
+
+### Documentation
+
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+- *Upgrading* in the README covers the breaking change of 4.0.0: a handler
+  keeps the parameter names of the interface.
+- The usage example runs as pasted, and the conformance and security documents
+  describe the refusals of `applyChanges()`.
+
+### Changed
+
+- Adopt KaririCode DevKit 1.15.0 and its first-party cognitive
+  complexity checks (Specification 4.10.1, E-099), replacing the
+  abandoned external rule. CI and release PHAR pins and the tool lock are
+  updated; the analysis scope and complexity limits are unchanged.
+
+- The baseline of the instruction counts was measured again on the code of 4.1.2, with PHP 8.4.28 and
+  Valgrind 3.24.0, because the old one no longer reproduced within 1% on this build. Applications are
+  not affected.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
 ## [4.1.2] — 2026-12-20
 
 ### Changed

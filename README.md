@@ -6,12 +6,19 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Finds the properties of an object that carry an attribute, processes them and writes the values back to a copy.
 
-One inspector serves every processor, and changes are applied to a copy of the
-object, so readonly DPOs work.
+PHP attributes let an object declare its own rules, such as `#[Sanitize('trim')]`
+on a property, but every tool that acts on them writes the same reflection
+loop, and a readonly object cannot take the result in place. This package does
+both steps: it reads the declarations and writes the result to a copy. With it you can build a sanitizer, a validator, a mapper or a
+serializer driven by attributes, encrypt or mask the fields an attribute marks,
+or produce a changed copy of a readonly object by property name.
+
+It works on plain objects in any PHP 8.4 project. It needs no framework, no
+container and no running service.
 
 ## Contents
 
@@ -24,6 +31,7 @@ object, so readonly DPOs work.
 - [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
 - [Upgrading](#upgrading)
@@ -36,63 +44,49 @@ object, so readonly DPOs work.
 
 ## Overview
 
-### The problem
+Two services, each used through an interface of
+[kariricode/contract](https://github.com/KaririCode-PHP/contract). The
+inspector finds the properties that carry an attribute and passes each one to
+your handler, with the attribute and the current value. The applier takes the
+new values by property name and returns a copy.
 
-Every processor that reads declarations from an object (a sanitizer, a validator, a transformer) ends up writing the same reflection loop, and none of them can write the result back to a readonly DPO:
+| You want to | Use | See |
+|---|---|---|
+| Act on the properties an attribute marks: validate, collect, export | `ReflectionPropertyInspector` and your handler | [Usage](#usage) |
+| Change some properties of a readonly object | `ReflectionChangeApplier` alone | [Change a readonly object](#change-a-readonly-object) |
+| Clean or convert an object and keep the original | both | [Usage](#usage) |
+| Write a library that others can plug an inspector into | the interfaces of `kariricode/contract` | [A processor of your own](#a-processor-of-your-own) |
 
-```php
-// illustrative — the loop every processor writes today, and where it breaks
-foreach ((new ReflectionClass($dto))->getProperties() as $property) {
-    foreach ($property->getAttributes(Sanitize::class) as $attribute) {
-        $value = $property->getValue($dto);
-        // process it... then where does it go?
-        $property->setValue($dto, $clean);   // Error: Cannot modify readonly property
-    }
-}
-```
-
-### The solution
-
-The contracts live in `kariricode/contract`. This package implements them, and a processor depends on the contract only:
-
-```php
-use KaririCode\Contract\Inspection\PropertyChangeApplier;
-use KaririCode\Contract\Inspection\PropertyInspector;
-
-final readonly class Sanitizer
-{
-    public function __construct(
-        private PropertyInspector $inspector,       // ReflectionPropertyInspector, bound once
-        private PropertyChangeApplier $applier,     // ReflectionChangeApplier, bound once
-        private SanitizeEngine $engine,             // the processor's own rules engine
-    ) {}
-
-    public function sanitize(object $dto): object
-    {
-        $this->inspector->inspect($dto, Sanitize::class, $rules = new SanitizeRules());
-
-        return $this->applier->applyChanges($dto, $this->engine->run($rules));   // a new instance
-    }
-}
-```
+The boundaries: this package finds, reads and copies. What a rule means, the
+order of the steps and the validation of the copy belong to your handler and
+your application. When you only need ready-made rules, the KaririCode packages
+sanitizer, validator, transformer, normalizer, serializer and mapper have them
+and accept this package as their inspector.
 
 ## Features
 
-### One inspector for every processor
-
-The attribute class is an argument of `inspect()`, so a single `ReflectionPropertyInspector` serves the sanitizer, the validator and the transformer. Matching uses `IS_INSTANCEOF`, so passing an interface selects every attribute that implements it.
-
-### Copy-on-write for readonly DPOs
-
-`ReflectionChangeApplier::applyChanges()` returns a new instance and never writes to the original. Unchanged state is copied as stored, every storage slot exactly once: a parent's private properties are included, and a property redeclared by a subclass is copied once. Changed properties are assigned, so their set hooks run. The constructor does not run, so validate the copy (ADR-006).
-
-### Reflection caching
-
-Reflection metadata and attribute instances are cached per class and attribute class. Values are read on every call, never cached. `clearCache()` empties the cache.
-
-### Exceptions that keep their family
-
-The package's own failures are `Configuration` faults, defects of the calling code or of its declarations, with stable codes (2503–2523), typed `$className` and `$propertyName`, and messages that never echo input (ADR-011, ADR-014). Until 5.0.0 they also stay in `Runtime`, for the callers that catch it. An exception thrown by your handler, for example a `Validation`, reaches the caller unchanged and still maps to a 422 at the edge (ADR-010).
+- **[One inspector for every processor](#usage).** The attribute class is an
+  argument of each call, so one instance serves all your processors. Pass an
+  interface or a base class to select every attribute that implements or
+  extends it. Repeated attributes arrive one by one, in declaration order.
+- **[All or nothing](#the-inspection-pipeline).** The object's own properties
+  are read whatever their visibility, and every value is read before the first
+  call to your handler, so a failed inspection never leaves it half filled.
+- **[Copy-on-write](#change-a-readonly-object).** `applyChanges()` returns a new
+  instance, readonly classes included, and never writes to the original. Unchanged state is copied as stored; a changed
+  property is assigned, so its set hook runs. The constructor does not run, so
+  validate the copy.
+- **[Metadata cache](docs/spec/SPEC-001-property-inspection-pipeline.md).**
+  Reflection and attribute instances are kept per class and attribute class;
+  values are read on every call. `clearCache()` empties the cache. Use trusted
+  attribute classes, and do not modify an attribute instance in a handler: it
+  is shared.
+- **[Failures that say whose they are](docs/adr/ADR-011-exception-model-3-0.md).**
+  A wrong declaration or change set raises an exception of this package, with
+  a stable code (2503 to 2523), the class and property as typed data, and no
+  value in the message. What your handler throws, and an `\Exception` of a
+  property hook, reach the caller unchanged, so a validation failure can still
+  become a 422. An `\Error` raised while a value is assigned becomes code 2522.
 
 ## Requirements
 
@@ -103,11 +97,14 @@ The package's own failures are `Configuration` faults, defects of the calling co
 
 ## Installation
 
+In an existing Composer project, run:
+
 ```bash
 composer require kariricode/property-inspector
 ```
 
-Bind the implementations to the contracts once:
+If the application has a container, bind the implementations to the contracts
+once:
 
 ```php
 // illustrative — $container is your application's dependency-injection container
@@ -122,7 +119,9 @@ $container->instance(PropertyChangeApplier::class, new ReflectionChangeApplier()
 
 ## Usage
 
-Sanitize a readonly DPO: inspect it, process what the handler collected, write the result to a copy.
+Sanitize a readonly object: inspect it, process what the handler collected,
+write the result to a copy. Save the program as `example.php` next to `vendor/`
+and run `php example.php`; it prints the cleaned e-mail and then the original.
 
 ```php
 <?php
@@ -132,6 +131,8 @@ declare(strict_types=1);
 use KaririCode\Contract\Inspection\PropertyAttributeHandler;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+
+require_once 'vendor/autoload.php'; // run from the Composer project directory
 
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 final readonly class Sanitize
@@ -179,13 +180,61 @@ foreach ($rules->rules as $property => $list) {
 
 $clean = (new ReflectionChangeApplier())->applyChanges($signUp, $changes);
 
-echo $clean->email;   // walmir@kariricode.org
-echo $signUp->email;  // ' Walmir@KaririCode.org ' (the original is untouched)
+assert($clean->email === 'walmir@kariricode.org');
+assert($signUp->email === ' Walmir@KaririCode.org ');
+echo $clean->email, PHP_EOL;   // walmir@kariricode.org
+echo $signUp->email, PHP_EOL; // original is untouched
+```
+
+### Change a readonly object
+
+`ReflectionChangeApplier` also works alone, for a change by property name that
+you know at run time. The original keeps its values:
+
+```php
+use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
+
+final readonly class Price
+{
+    public function __construct(public int $cents, public string $currency) {}
+}
+
+$listed = new Price(cents: 1990, currency: 'BRL');
+$reduced = (new ReflectionChangeApplier())->applyChanges($listed, ['cents' => 1490]);
+
+assert($reduced->cents === 1490 && $reduced->currency === 'BRL');
+assert($listed->cents === 1990);
+```
+
+### A processor of your own
+
+A processor that others will install depends on the contracts only, and the
+application chooses the implementation:
+
+```php
+use KaririCode\Contract\Inspection\PropertyChangeApplier;
+use KaririCode\Contract\Inspection\PropertyInspector;
+
+final readonly class Sanitizer
+{
+    public function __construct(
+        private PropertyInspector $inspector,       // ReflectionPropertyInspector, bound once
+        private PropertyChangeApplier $applier,     // ReflectionChangeApplier, bound once
+        private SanitizeEngine $engine,             // the processor's own rules engine
+    ) {}
+
+    public function sanitize(object $dto): object
+    {
+        $this->inspector->inspect($dto, Sanitize::class, $rules = new SanitizeRules());
+
+        return $this->applier->applyChanges($dto, $this->engine->run($rules));   // a new instance
+    }
+}
 ```
 
 ## The inspection pipeline
 
-```
+```text
 inspect($dpo, Sanitize::class, $handler)
   └─ AttributeAnalyzer (cached per class × attribute class)
        getProperties() → getAttributes(Sanitize::class, IS_INSTANCEOF) → newInstance()
@@ -193,24 +242,28 @@ inspect($dpo, Sanitize::class, $handler)
   └─ handler->handleAttribute(name, attribute, value)   once per attribute, declaration order
 
 applyChanges($dpo, $changes)
+  └─ check where the state lives          (hidden or dynamic state → 2523)
   └─ resolve names                        (unknown → 2520, static → 2521)
-  └─ newInstanceWithoutConstructor()      (enum or internal final class → 2523)
+  └─ newInstanceWithoutConstructor()      (enum or most internal final classes → 2523)
   └─ copy every storage slot once, raw    (no set hooks)
   └─ assign each change                   (set hooks run; \Error → 2522)
 ```
 
 ## Limits
 
+- A private property of a parent class is not inspected; it is copied ([SPEC-001](docs/spec/SPEC-001-property-inspection-pipeline.md)).
 - Virtual (hook-only) properties have no storage: they are computed on the copy, never copied ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
-- Objects whose state is not in declared properties, such as enums and internal classes, cannot be copied (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- Objects whose state is not represented entirely by declared user-defined properties (an internal class or ancestor that keeps hidden state, such as `DateTimeImmutable` or `ArrayObject`, and actual dynamic state), and enums that cannot be instantiated, are rejected (2523). Exceptions and the classes of PHP and its bundled extensions without hidden state, such as `stdClass` or `CURLFile`, are copied, subclasses included; every other non-final class of a third-party extension is rejected. A property with a default value that was removed with `unset()` has its default again in the copy ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- The copy is shallow with respect to nested objects and references. Keep handlers and hooks free of mutations to shared state.
 - The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
+- `applyChanges()` also writes private and protected properties: take the names from your own code, never from the fields of a request ([SECURITY.md](SECURITY.md)).
 - Until the API has generics, static analysis cannot relate the type of an input to the type of its copy ([ADR-008](docs/adr/ADR-008-object-typed-inspection-api.md)).
 
 ## Architecture
 
 ### Source layout
 
-```
+```text
 src/
 ├── Core/
 │   ├── ReflectionPropertyInspector.php   implements Contract\Inspection\PropertyInspector
@@ -250,34 +303,49 @@ Index of all documents: [docs/README.md](docs/README.md).
 
 | Package | Role |
 |---|---|
-| `kariricode/contract` 2.12 | Defines `Inspection\PropertyInspector`, `PropertyAttributeHandler` and `PropertyChangeApplier` |
-| sanitizer, transformer, serializer, validator | Consume the two services through the contract; their handlers implement `PropertyAttributeHandler` |
+| `kariricode/contract` ^2.12 | Defines `Inspection\PropertyInspector`, `PropertyAttributeHandler` and `PropertyChangeApplier` |
+| sanitizer, transformer, serializer, normalizer, mapper | Use both services through the contract; their handlers implement `PropertyAttributeHandler` |
+| validator | Uses the inspector through the contract |
 
-Spec V4.3.3 §31 routes coupling between components through `kariricode/contract`. On Packagist, as of 2026-10-27, kariricode/sanitizer 1.2.3 and kariricode/validator 1.0.0 still require the 2.x line directly.
+These packages depend on the contract and suggest this one as its
+implementation (Specification §31). In 5.0.0 the exceptions of this package
+leave the `Runtime` family and stay in `Configuration`
+([ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md)):
+catch the package's marker `PropertyInspectionException`, or `Configuration`.
+
+## Errors
+
+Both exceptions implement `PropertyInspectionException` and carry `$className`
+and `$propertyName`.
+
+| Code | Exception | Thrown when |
+|---|---|---|
+| 2503 | `InspectionFailedException` | an attribute cannot be instantiated |
+| 2506 | `InspectionFailedException` | the constructor of an attribute throws |
+| 2507 | `InspectionFailedException` | a property that carries the attribute is not initialized |
+| 2520 | `ChangeRejectedException` | no writable property has the given name |
+| 2521 | `ChangeRejectedException` | the named property is static |
+| 2522 | `ChangeRejectedException` | the property rejects the new value |
+| 2523 | `ChangeRejectedException` | the class cannot be copied |
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
-| Metric | Value |
-|---|---|
-| PHP source files | 8 (676 lines) |
-| Runtime dependencies | 1 (`kariricode/contract`) |
-| Tests | 75 (unit 57 · integration 3 · conformance 15) |
-| Line coverage | 100% (pcov) |
-| Mutation score | MSI 100% (90 of 90 killed) |
-| PHPStan / Psalm | level max / errorLevel 1, no baseline |
-| Spec / ARFA / ASVS | V4.3.3 / 1.3 Level 1 / 5.0 Level 1 |
-
-Measured locally on 2026-10-27 against kariricode/contract 2.12.0 built from its sources; details in [QD-V433](docs/quality/QD-V433-COMPLIANCE.md).
+The record holds the results of the tests, the static analysis, the complexity checks and the mutation testing. The package has 8 source files and one runtime dependency, `kariricode/contract`.
 
 ## Compatibility
 
-The 5 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 3 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 5 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). The 3 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Upgrading
 
-3.0 is a major release; see [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
+**From 3.x to 4.0.** A class that implements `PropertyAttributeHandler` must keep
+the parameter names of the interface: `$propertyName`, `$attribute` and `$value`.
+The inspector calls `handleAttribute()` with named arguments, so a renamed
+parameter makes PHP throw an `Error`. Nothing else changes.
+
+**From 2.x to 3.0.** See [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
 
 - depend on `kariricode/contract:^2.12`;
 - pass the attribute class to `inspect()`;
@@ -290,6 +358,12 @@ The 5 public types tagged `@api` are covered: within a major version, a release 
 The tools come from
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`); nothing
 is in `require-dev`.
+
+`kcode` is the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`). Download
+`kcode.phar` from that
+[release](https://github.com/KaririCode-PHP/devkit/releases), check its SHA-256
+against the pinned one and put it on your `PATH` as `kcode`, once. Then:
 
 ```bash
 composer install    # the runtime dependencies
@@ -306,13 +380,15 @@ path, so `composer perf-cachegrind` keeps the speed of `inspect()` and
 `applyChanges()`: it counts the instructions of the lanes in
 [tools/quality](tools/quality), with OPcache and with the JIT, and fails when
 one grows more than 1% over the baseline committed in
-`tools/quality/devkit-instructions.json` (KaririCode Specification 4.8.1
+`tools/quality/devkit-instructions.json` (KaririCode Specification 4.11.0
 §13.4; [ADR-015](docs/adr/ADR-015-instruction-lanes-for-the-request-path.md)).
 
 ## Documentation
 
 - [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
 - [Architecture decision records](docs/adr) (15)
+- [QD-V4110-COMPLIANCE: kariricode/property-inspector 4.1.3](docs/quality/QD-V4110-COMPLIANCE.md)
+- [QD-V4103-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)

@@ -18,7 +18,11 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  * lives in declared properties; each key of $changes names a property the
  * inspector would inspect, and each value fits that property's type. The
  * constructor of the copy does not run, so validate the copy, not the
- * original.
+ * original. An internal class or ancestor that keeps hidden state (such as
+ * DateTimeImmutable or ArrayObject) and actual dynamic state are refused
+ * before allocating a copy (2523). Throwables and the internal classes of PHP
+ * without hidden state (such as stdClass or CURLFile) are accepted; any other
+ * internal class is refused. Readonly classes cannot have those shapes.
  *
  * Thread-safety: stateless; one instance serves every caller.
  *
@@ -29,15 +33,30 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  * properties of parent classes included and a property redeclared by a
  * subclass only once. Changed properties are assigned, so their set hooks
  * run; an \Exception thrown by a hook propagates unchanged (ADR-010). An
- * uninitialized property stays uninitialized unless $changes sets it.
+ * uninitialized property stays uninitialized unless $changes sets it, except
+ * that a property with a default value that was unset() gets its default back.
  * Failures raise ChangeRejectedException (2520 unknown name, 2521 static
  * property, 2522 rejected value, 2523 class that cannot be copied) instead of
  * returning a partial copy.
  *
  * Example:
  *
- *     $clean = (new ReflectionChangeApplier())->applyChanges($signUp, ['email' => 'walmir@kariricode.org']);
- *     // $clean !== $signUp, and $signUp->email is unchanged
+ * ```php
+ * use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
+ *
+ * final readonly class SignUp
+ * {
+ *     public function __construct(public string $email) {}
+ * }
+ *
+ * $signUp = new SignUp(' walmir@kariricode.org ');
+ * $clean = (new ReflectionChangeApplier())->applyChanges($signUp, ['email' => trim($signUp->email)]);
+ *
+ * assert($clean->email === 'walmir@kariricode.org');
+ * assert($signUp->email === ' walmir@kariricode.org ');
+ * ```
+ *
+ * References: SPEC-001; ADR-006; ADR-010; ARFA 1.3 P1.
  *
  * @see \KaririCode\Contract\Inspection\PropertyChangeApplier
  * @see https://wiki.php.net/rfc/readonly_properties_v2
@@ -48,10 +67,43 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  */
 final readonly class ReflectionChangeApplier implements PropertyChangeApplier
 {
+    /**
+     * The non-final internal classes of PHP and its bundled extensions whose
+     * instances keep no state outside declared properties, so that copying the
+     * storage slots copies everything. PHP cannot tell this at run time: an
+     * internal class that is not listed is refused. Throwables need no entry.
+     * The names are plain strings because an extension may not be loaded.
+     */
+    private const array INTERNAL_CLASSES_WITHOUT_HIDDEN_STATE = [
+        'stdClass',
+        'CURLFile',
+        'CURLStringFile',
+        'Directory',
+        'DOMImplementation',
+        'Dom\Implementation',
+        'EmptyIterator',
+        'IntlChar',
+        'LibXMLError',
+        'Locale',
+        'Normalizer',
+        'PhpToken',
+        'Reflection',
+        'SessionHandler',
+        'SoapClient',
+        'SoapHeader',
+        'SoapParam',
+        'SoapVar',
+        'php_user_filter',
+    ];
+
     #[\Override]
     public function applyChanges(object $object, array $changes): object
     {
         $class = new \ReflectionClass($object);
+        if (! $class->isReadOnly() && ! ($class->isInternal() && $class->isFinal())) {
+            $this->requireDeclaredState($class, $object);
+        }
+
         $targets = $this->targets($class, $changes);
         $copy = $this->blank($class);
 
@@ -66,6 +118,35 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
         }
 
         return $copy;
+    }
+
+    /**
+     * Readonly classes cannot have dynamic properties or an internal ancestor.
+     * Native allocation refuses the internal final classes that have their own allocator, preserving its cause.
+     * For other classes, refuse state that the declared storage-slot copy cannot preserve.
+     * A Throwable and the listed internal classes keep all of their state in declared
+     * properties: the copy is complete for them.
+     *
+     * @param \ReflectionClass<object> $class
+     */
+    private function requireDeclaredState(\ReflectionClass $class, object $object): void
+    {
+        for ($declaring = $class; false !== $declaring; $declaring = $declaring->getParentClass()) {
+            if ($declaring->isInternal() && ! $object instanceof \Throwable && $this->mayHideState($declaring->getName())) {
+                throw ChangeRejectedException::notCopyable($class->getName(), new \ReflectionException('The class has internal storage.'));
+            }
+        }
+
+        foreach (new \ReflectionObject($object)->getProperties() as $property) {
+            if (! $property->isDefault()) {
+                throw ChangeRejectedException::notCopyable($class->getName(), new \ReflectionException('The object has dynamic storage.'));
+            }
+        }
+    }
+
+    private function mayHideState(string $internalClass): bool
+    {
+        return ! \in_array($internalClass, self::INTERNAL_CLASSES_WITHOUT_HIDDEN_STATE, strict: true);
     }
 
     /**

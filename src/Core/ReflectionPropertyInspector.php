@@ -35,8 +35,38 @@ use KaririCode\PropertyInspector\Exception\InspectionFailedException;
  *
  * Example:
  *
- *     $inspector = new ReflectionPropertyInspector();
- *     $inspector->inspect($signUp, Sanitize::class, $rules);   // $rules: PropertyAttributeHandler
+ * ```php
+ * use KaririCode\Contract\Inspection\PropertyAttributeHandler;
+ * use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+ *
+ * #[Attribute(Attribute::TARGET_PROPERTY)]
+ * final readonly class MaxLength
+ * {
+ *     public function __construct(public int $limit) {}
+ * }
+ *
+ * final readonly class SignUp
+ * {
+ *     public function __construct(#[MaxLength(5)] public string $name) {}
+ * }
+ *
+ * $tooLong = new class implements PropertyAttributeHandler {
+ *     public array $names = [];
+ *
+ *     public function handleAttribute(string $propertyName, object $attribute, mixed $value): void
+ *     {
+ *         if (strlen($value) > $attribute->limit) {
+ *             $this->names[] = $propertyName;
+ *         }
+ *     }
+ * };
+ *
+ * (new ReflectionPropertyInspector())->inspect(new SignUp('Walmir'), MaxLength::class, $tooLong);
+ *
+ * assert($tooLong->names === ['name']);
+ * ```
+ *
+ * References: SPEC-001; ADR-008; ADR-009; ADR-010.
  *
  * @see \KaririCode\Contract\Inspection\PropertyInspector
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/spec/SPEC-001-property-inspection-pipeline.md

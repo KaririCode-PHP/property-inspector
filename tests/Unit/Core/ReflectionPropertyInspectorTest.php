@@ -187,6 +187,27 @@ final class ReflectionPropertyInspectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
+    public function anExceptionFromAGetHookPropagatesUnchanged(): void
+    {
+        $object = new class {
+            #[Sanitize('trim')]
+            public string $email {
+                get => throw new \OutOfRangeException('The address was erased.');
+            }
+        };
+        $collector = new RuleCollector();
+
+        try {
+            new ReflectionPropertyInspector()->inspect($object, Sanitize::class, $collector);
+            self::fail('the exception of the hook must reach the caller');
+        } catch (\OutOfRangeException $fault) {
+            self::assertSame('The address was erased.', $fault->getMessage());
+            self::assertSame([], $collector->calls, 'the handler never sees a property that cannot be read');
+        }
+    }
+
+    #[Test]
     public function attributeInstancesAreSharedUntilTheCacheIsCleared(): void
     {
         $inspector = new ReflectionPropertyInspector();

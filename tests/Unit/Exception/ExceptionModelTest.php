@@ -59,7 +59,7 @@ final class ExceptionModelTest extends TestCase
         yield 'not copyable' => [
             static fn(): PropertyInspectionException => ChangeRejectedException::notCopyable('App\\Suit', new \Error(self::CAUSE_DETAIL)),
             2523,
-            '[PI_2523] Instances of App\\Suit cannot be copied without running a constructor.',
+            '[PI_2523] Instances of App\\Suit cannot be copied: they need their constructor or hold state outside declared properties.',
         ];
     }
 

@@ -20,10 +20,29 @@ Report vulnerabilities privately to [security@kariricode.org](mailto:security@ka
 Security-relevant behaviour:
 
 - **Reflection.** The inspector reads non-public properties by design and never writes. The applier writes only a new instance. Build change keys from your own property names, never from request field names.
-- **Copies.** The copy's constructor does not run, so validate the copy before trusting it.
+- **Copies.** Unsupported object shapes (internal state or actual dynamic state) are rejected with 2523. The copy's constructor does not run, so validate the copy before trusting it. Copies are shallow with respect to referenced objects; handlers and hooks must not mutate shared state.
 - **Exceptions.**
-  - The package's own failures are `Runtime` faults with stable codes.
+  - The package's own failures belong to `Configuration`, with stable codes.
+    The Runtime compatibility family remains until 5.0.0 (ADR-014).
   - Messages never contain the cause's message or a rejected value (E-047).
   - Exceptions from your handler or your property hooks propagate unchanged.
 
-Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [docs/quality/QD-V433-COMPLIANCE.md](docs/quality/QD-V433-COMPLIANCE.md).
+Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Measured checks: [quality record](docs/quality/QD-V4110-COMPLIANCE.md); the records of earlier releases stay in [docs/quality](docs/quality).
+
+## Risk-based remediation targets
+
+For supported releases, a confirmed vulnerability in this package, in a runtime
+dependency or in the tools that build a release is corrected within these
+calendar days, counted from the day its severity is confirmed (ASVS 5.0 V15.1.1):
+
+| Priority | Remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+They are targets, not guarantees. Specification §24.6 applies as well: a report is
+acknowledged within 7 days and triaged within 14, in private, and disclosure is
+coordinated. A stricter deadline of another policy comes first. An exception
+records its reason, the mitigation, an owner and an expiry date.

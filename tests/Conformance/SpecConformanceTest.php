@@ -276,7 +276,7 @@ final class SpecConformanceTest extends TestCase
         $composer = self::composer();
 
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 1], 'spec' => '4.8.1', 'error-code-range' => "PI-2500\u{2013}2599"],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 1], 'spec' => '4.11.0', 'error-code-range' => "PI-2500\u{2013}2599"],
             $composer['extra']['kariricode'] ?? null,
             'Spec V4.3.3 §4, gate G4',
         );
