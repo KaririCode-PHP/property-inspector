@@ -17,7 +17,7 @@ kariricode/contract 2.12.0 defines `Inspection\PropertyChangeApplier::applyChang
 
 `Core\ReflectionChangeApplier` implements the contract as follows:
 
-1. **Resolve names first.** Each key of the change set is resolved before anything is allocated. A name with no writable property raises 2520 (a parent's private property is not visible through the class), and a static property raises 2521.
+1. **Validate the object shape, then resolve names.** The inspection contract requires a user-defined class whose state lives in declared properties; other shapes raise 2523 before allocation. Each key of the change set is then resolved before anything is allocated. A name with no writable property raises 2520 (a parent's private property is not visible through the class), and a static property raises 2521.
 2. **Allocate.** The copy comes from `ReflectionClass::newInstanceWithoutConstructor()`. An enum or an internal final class cannot be instantiated this way and raises 2523.
 3. **Copy every storage slot exactly once.** A child's `getProperties()` omits its parents' private properties, so the hierarchy is walked. Private properties are copied per declaring class. A public or protected name is a single slot however many classes declare it, so the most derived declaration is copied once. Virtual properties have no storage and are skipped. Uninitialized properties stay uninitialized. Values are read and written raw (`getRawValue()` / `setRawValue()`), so set hooks do not run.
 4. **Assign each change.** `setValue()` is used, so set hooks run. An `\Error` raised there (wrong type, readonly or read-only property) becomes 2522. An `\Exception` thrown by a hook propagates unchanged (ADR-010).
@@ -45,7 +45,7 @@ A copy that writes level by level therefore initializes that slot twice and fail
 
 - Constructor invariants are skipped. The pipeline must validate the copy after the rebuild (sanitize, then validate).
 - Virtual (hook-only) properties have no storage: they are computed on the copy and cannot be copied.
-- Objects whose state is not in declared properties, such as enums and internal classes, cannot be copied (2523).
+- Objects whose state is not in declared properties, such as internal classes, internal ancestors and actual dynamic state, cannot be copied (2523); enums that cannot be allocated likewise raise 2523. A class that permits dynamic properties but holds only declared state remains supported. The operation copies declared values shallowly, not referenced objects recursively.
 
 ## ARFA 1.3
 

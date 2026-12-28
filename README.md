@@ -88,7 +88,7 @@ The attribute class is an argument of `inspect()`, so a single `ReflectionProper
 
 ### Reflection caching
 
-Reflection metadata and attribute instances are cached per class and attribute class. Values are read on every call, never cached. `clearCache()` empties the cache.
+Reflection metadata and attribute instances are cached per class and attribute class. Values are read on every call, never cached. The caller supplies trusted attribute classes; handlers must not modify shared attribute instances. `clearCache()` empties the cache.
 
 ### Exceptions that keep their family
 
@@ -103,9 +103,16 @@ The package's own failures are `Configuration` faults, defects of the calling co
 
 ## Installation
 
+In an existing Composer project, run:
+
 ```bash
 composer require kariricode/property-inspector
 ```
+
+For a standalone trial, create an empty directory first, run the same
+installation command there, then save the executable Usage example below as
+`example.php` in that directory and run `php example.php`. No framework or
+container is required.
 
 Bind the implementations to the contracts once:
 
@@ -132,6 +139,8 @@ declare(strict_types=1);
 use KaririCode\Contract\Inspection\PropertyAttributeHandler;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+
+require_once 'vendor/autoload.php'; // run from the Composer project directory
 
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::IS_REPEATABLE)]
 final readonly class Sanitize
@@ -179,8 +188,10 @@ foreach ($rules->rules as $property => $list) {
 
 $clean = (new ReflectionChangeApplier())->applyChanges($signUp, $changes);
 
-echo $clean->email;   // walmir@kariricode.org
-echo $signUp->email;  // ' Walmir@KaririCode.org ' (the original is untouched)
+assert($clean->email === 'walmir@kariricode.org');
+assert($signUp->email === ' Walmir@KaririCode.org ');
+echo $clean->email, PHP_EOL;   // walmir@kariricode.org
+echo $signUp->email, PHP_EOL; // original is untouched
 ```
 
 ## The inspection pipeline
@@ -202,7 +213,8 @@ applyChanges($dpo, $changes)
 ## Limits
 
 - Virtual (hook-only) properties have no storage: they are computed on the copy, never copied ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
-- Objects whose state is not in declared properties, such as enums and internal classes, cannot be copied (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- Objects whose state is not represented entirely by declared user-defined properties (including internal classes, internal ancestors and actual dynamic state), and enums that cannot be instantiated, are rejected (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- The copy is shallow with respect to nested objects and references. Keep handlers and hooks free of mutations to shared state.
 - The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
 - Until the API has generics, static analysis cannot relate the type of an input to the type of its copy ([ADR-008](docs/adr/ADR-008-object-typed-inspection-api.md)).
 
@@ -253,23 +265,33 @@ Index of all documents: [docs/README.md](docs/README.md).
 | `kariricode/contract` 2.12 | Defines `Inspection\PropertyInspector`, `PropertyAttributeHandler` and `PropertyChangeApplier` |
 | sanitizer, transformer, serializer, validator | Consume the two services through the contract; their handlers implement `PropertyAttributeHandler` |
 
-Spec V4.3.3 §31 routes coupling between components through `kariricode/contract`. On Packagist, as of 2026-10-27, kariricode/sanitizer 1.2.3 and kariricode/validator 1.0.0 still require the 2.x line directly.
+Specification §31 routes coupling between components through `kariricode/contract`. The current consumer implementations in sanitizer, transformer, serializer, validator, normalizer and mapper use the inspection contracts; their Composer suggestions describe Property Inspector 4.x as an implementation. Serializer, Normalizer and Mapper also catch the Runtime family at change-application boundaries. Their failure translation must be reviewed before the planned 5.0.0 removal of that compatibility family (ADR-014).
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+The manifest declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
+ASVS 5.0 level 1. The current development review uses admitted DevKit 1.14.2
+against Specification 4.10.3; the historical declaration is unchanged.
+See [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md) for the
+measured release-candidate evidence and its outstanding controls.
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md) retains the earlier
+release record. A green routine CI does not establish complete admission.
 
-| Metric | Value |
+| Metric | Current local candidate |
 |---|---|
-| PHP source files | 8 (676 lines) |
+| PHP source files | 8 |
 | Runtime dependencies | 1 (`kariricode/contract`) |
-| Tests | 75 (unit 57 · integration 3 · conformance 15) |
-| Line coverage | 100% (pcov) |
-| Mutation score | MSI 100% (90 of 90 killed) |
-| PHPStan / Psalm | level max / errorLevel 1, no baseline |
-| Spec / ARFA / ASVS | V4.3.3 / 1.3 Level 1 / 5.0 Level 1 |
+| Tests | 92 (378 assertions; includes conformance) |
+| Fail-closed group | 16 tests (52 assertions) |
+| PHPStan / Psalm | level max / errorLevel 1, no errors |
+| Algorithmic cost audit / complexity | 0 findings / 31 methods, 0 accepted breaches |
+| Mutation score | 100% (118 of 118 direct kills; no errors or timeouts) |
+| Specification declaration / ARFA / ASVS | 4.8.1 / 1.3 Level 1 / 5.0 Level 1 |
 
-Measured locally on 2026-10-27 against kariricode/contract 2.12.0 built from its sources; details in [QD-V433](docs/quality/QD-V433-COMPLIANCE.md).
+The independent production-readiness review remains open: ADR-014 schedules
+seven distinct exception-code classes and the final Configuration-only
+family for 5.0.0. Existing 4.x catches retain compatibility; this is not a
+claim of zero historical deviations or new full admission.
 
 ## Compatibility
 
@@ -313,6 +335,7 @@ one grows more than 1% over the baseline committed in
 
 - [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
 - [Architecture decision records](docs/adr) (15)
+- [QD-V4103-COMPLIANCE: current candidate](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
@@ -346,4 +369,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](LICENSE) © Walmir Silva / KaririCode Framework

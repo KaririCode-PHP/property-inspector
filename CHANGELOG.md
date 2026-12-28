@@ -2,7 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [4.1.3] — Unreleased
+
+### Fixed
+
+- Enforce the existing declared user-defined-state precondition of the
+  copy operation: internal class state, internal ancestors and actual dynamic
+  state are rejected before allocation with existing configuration code 2523
+  and a diagnostic cause. Supported object-copy semantics are unchanged.
+- Make the standalone usage example copy-paste executable and update current
+  conformance and security documentation without claiming release admission.
 
 ### Changed
 

@@ -20,10 +20,11 @@ Report vulnerabilities privately to [security@kariricode.org](mailto:security@ka
 Security-relevant behaviour:
 
 - **Reflection.** The inspector reads non-public properties by design and never writes. The applier writes only a new instance. Build change keys from your own property names, never from request field names.
-- **Copies.** The copy's constructor does not run, so validate the copy before trusting it.
+- **Copies.** Unsupported object shapes (internal state or actual dynamic state) are rejected with 2523. The copy's constructor does not run, so validate the copy before trusting it. Copies are shallow with respect to referenced objects; handlers and hooks must not mutate shared state.
 - **Exceptions.**
-  - The package's own failures are `Runtime` faults with stable codes.
+  - The package's own failures belong to `Configuration`, with stable codes.
+    The Runtime compatibility family remains until 5.0.0 (ADR-014).
   - Messages never contain the cause's message or a rejected value (E-047).
   - Exceptions from your handler or your property hooks propagate unchanged.
 
-Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [docs/quality/QD-V433-COMPLIANCE.md](docs/quality/QD-V433-COMPLIANCE.md).
+Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [current candidate quality record](docs/quality/QD-V4103-COMPLIANCE.md); older records are retained.

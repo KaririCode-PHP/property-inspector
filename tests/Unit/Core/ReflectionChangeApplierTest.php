@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\PropertyInspector\Tests\Unit\Core;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
 use KaririCode\Contract\Exception\Configuration;
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
 use KaririCode\PropertyInspector\Tests\Fixture\Counter;
+use KaririCode\PropertyInspector\Tests\Fixture\DynamicProfile;
 use KaririCode\PropertyInspector\Tests\Fixture\GuardedName;
 use KaririCode\PropertyInspector\Tests\Fixture\Newsletter;
 use KaririCode\PropertyInspector\Tests\Fixture\Profile;
@@ -21,6 +23,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Random\Randomizer;
+use ReflectionClass;
 use ReflectionException;
 use ReflectionProperty;
 use TypeError;
@@ -218,12 +221,83 @@ final class ReflectionChangeApplierTest extends TestCase
     #[Group('fail-closed')]
     public function anInternalFinalClassCannotBeCopied(): void
     {
+        $original = new Randomizer();
         try {
-            new ReflectionChangeApplier()->applyChanges(new Randomizer(), []);
-            self::fail('an internal final class needs its constructor');
+            new ReflectionClass($original)->newInstanceWithoutConstructor();
+            self::fail('native allocation of the internal final class must fail');
+        } catch (ReflectionException $native) {
+            try {
+                new ReflectionChangeApplier()->applyChanges($original, []);
+                self::fail('an internal final class needs its constructor');
+            } catch (ChangeRejectedException $fault) {
+                self::assertSame(2523, $fault->getCode());
+                self::assertInstanceOf(ReflectionException::class, $fault->getPrevious());
+                self::assertSame($native->getMessage(), $fault->getPrevious()->getMessage());
+            }
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function anInternalNonFinalObjectCannotBeCopied(): void
+    {
+        $original = new DateTimeImmutable('2026-12-27T00:00:00+00:00');
+
+        $this->assertNotCopyable($original);
+        self::assertSame('2026-12-27', $original->format('Y-m-d'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function internalAncestorStateCannotBeCopied(): void
+    {
+        $original = new class ('2026-12-27T00:00:00+00:00') extends DateTimeImmutable {};
+
+        $this->assertNotCopyable($original);
+        self::assertSame('2026-12-27', $original->format('Y-m-d'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function anObjectWithDynamicStateCannotBeCopied(): void
+    {
+        $original = new DynamicProfile('Walmir');
+        $original->note = 'synthetic note';
+
+        $this->assertNotCopyable($original);
+        self::assertSame('synthetic note', $original->note);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aStandardObjectCannotBeCopied(): void
+    {
+        $original = (object) ['name' => 'Walmir'];
+
+        $this->assertNotCopyable($original);
+        self::assertSame('Walmir', $original->name);
+    }
+
+    #[Test]
+    public function aClassThatPermitsButDoesNotHoldDynamicStateStillCopies(): void
+    {
+        $original = new DynamicProfile('Walmir');
+        $copy = new ReflectionChangeApplier()->applyChanges($original, ['name' => 'Silva']);
+
+        self::assertSame('Silva', $copy->name);
+        self::assertSame('Walmir', $original->name);
+    }
+
+    private function assertNotCopyable(object $original): void
+    {
+        try {
+            new ReflectionChangeApplier()->applyChanges($original, []);
+            self::fail('An unsupported object must not return a partial copy.');
         } catch (ChangeRejectedException $fault) {
+            self::assertInstanceOf(Configuration::class, $fault);
             self::assertSame(2523, $fault->getCode());
             self::assertInstanceOf(ReflectionException::class, $fault->getPrevious());
+            self::assertSame($original::class, $fault->className);
         }
     }
 

@@ -22,9 +22,9 @@ The component runs inside the application process and has no network, file or da
 | T1 | Reflection bypasses encapsulation: private state is read, and a copy is written | Inspection never writes; the applier writes only a new instance, never the original; static properties are rejected (2521) | A caller that builds change keys from input can set any instance property of the copy |
 | T2 | Code runs when attributes are instantiated | Only classes declared in code are instantiated; failures are wrapped (2503, 2506) | Inspecting objects whose class is chosen by input |
 | T3 | Exception messages leak input | Messages never contain the cause's message or a rejected value; a change-set key appears only when it is an ASCII identifier of at most 64 characters (E-047, ADR-011) | None known |
-| T4 | Unbounded cache growth in long-running workers | The cache is keyed by class and attribute class, bounded by the code loaded in the process; `clearCache()` | Processes that generate classes at runtime must clear it |
+| T4 | Unbounded cache growth in long-running workers | The cache is keyed by class and attribute class, bounded by the code loaded in the process; `clearCache()` | Applications must supply a fixed trusted set of class and attribute names; processes that generate classes at runtime must clear it |
 | T5 | Supply chain tampering | Committed lock, `composer audit`, CycloneDX SBOM, SHA-pinned CI, signed tags | Signing happens at release time |
-| T6 | A copy skips constructor invariants | Documented on the contract and the applier: validate the copy, not the original (sanitize, then validate) | A processor that returns the copy unvalidated |
+| T6 | A copy skips constructor invariants | Reject unsupported object state (2523); for supported objects validate the copy, not the original (sanitize, then validate) | A processor that returns the copy unvalidated |
 
 ## ASVS 5.0 requirement map
 
@@ -37,4 +37,4 @@ The target is level 1; level 2 rows are listed where the component already helps
 | V15.2.2 resource-demanding functionality | 2 | the attribute cache is keyed by class and attribute class, so it is bounded by the code loaded; `clearCache()` empties it | clear it in processes that generate classes at run time | `attributeInstancesAreSharedUntilTheCacheIsCleared` |
 | V15.3.3 mass assignment | 2 | inspection never writes; the applier writes only a new instance, never the original, and refuses static properties (2521) | build change keys from your own property names, never from request field names, and validate the copy | `inspectingNeverWritesToTheObject`, `theCopyHoldsTheChangesAndTheReadonlyOriginalIsUntouched`, `aStaticPropertyCannotBeChanged`, `theCopyIsValidatedNotTheOriginal` |
 | V16.5.1 generic error messages | 2 | messages never contain the cause's message or a rejected value; a change-set key appears only as an ASCII identifier of at most 64 characters (E-047, ADR-011) | answer clients without exception messages | `theCauseIsKeptButNeverEchoed`, `aPropertyNameThatIsNotAnIdentifierIsNotEchoed`, `identifiersUpToSixtyFourCharactersAreShown` |
-| V16.5.3 fail securely | 2 | every `catch` rethrows a coded exception; none continues with a partial result | — | `testEveryCatchFailsClosed` |
+| V16.5.3 fail securely | 2 | every `catch` rethrows a coded exception; none continues with a partial result | — | `SpecConformanceTest::everyCatchFailsClosed` |

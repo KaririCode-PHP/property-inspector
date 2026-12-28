@@ -62,12 +62,13 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 | INV-011 | Unchanged state is copied as stored, without set hooks, every storage slot exactly once: a parent's private properties included, a redeclared property once, virtual properties skipped | `unchangedStateIsCopiedIncludingAParentsPrivateProperties`, `aPropertyRedeclaredByASubclassIsWrittenOnce`, `aVirtualPropertyIsComputedOnTheCopyNotCopied` |
 | INV-012 | Changes are assigned, so set hooks run; an uninitialized property stays uninitialized unless changed | `aChangeRunsTheSetHookAndACopiedValueDoesNot`, `anUninitializedPropertyStaysUninitializedUnlessChanged` |
 | INV-013 | Names are resolved before anything is written; a rejected change set raises instead of returning a partial copy | `namesAreResolvedBeforeAnyValueIsWritten`, `anUnknownPropertyIsAConfigurationFault` |
+| INV-014 | State not represented by declared user-defined properties is rejected before allocating a partial copy (2523) | `anInternalNonFinalObjectCannotBeCopied`, `internalAncestorStateCannotBeCopied`, `anObjectWithDynamicStateCannotBeCopied`, `aStandardObjectCannotBeCopied`; a class that permits but does not hold dynamic state remains supported |
 
 ## 4. Caching
 
 - **Key.** The cache is keyed by `[$object::class][$attributeClass]` and scoped to one `AttributeAnalyzer`. `ReflectionPropertyInspector` builds its own analyzer unless one is injected.
 - **Entry.** Each entry holds the `ReflectionProperty` and the attribute instances of each matching property. Values are read on every call.
-- **Eviction.** None is automatic. The cache grows with the classes and attribute classes a process inspects, which is bounded by its code. `ReflectionPropertyInspector::clearCache()` empties it.
+- **Eviction.** None is automatic. The cache grows with the classes and attribute classes a process inspects; deployments control the trusted set and clear cache state when classes are generated dynamically. `ReflectionPropertyInspector::clearCache()` empties it.
 
 ## 5. Error Model
 
@@ -83,7 +84,7 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 | 2520 | UNKNOWN_PROPERTY | ChangeRejectedException | a change names no writable property (a parent's private property included) |
 | 2521 | STATIC_PROPERTY | ChangeRejectedException | a change names a static property |
 | 2522 | VALUE_REJECTED | ChangeRejectedException | the assignment raised an `\Error` (type, readonly, read-only) |
-| 2523 | NOT_COPYABLE | ChangeRejectedException | the class cannot be instantiated without its constructor (enum, internal final class) |
+| 2523 | NOT_COPYABLE | ChangeRejectedException | the class cannot be copied without constructor execution or contains unsupported internal or dynamic state |
 
 **Retired in 3.0.0:**
 - **2501** is folded into 2506.
@@ -113,8 +114,8 @@ Migration from 2.x: UPGRADE-3.0.md. Today's dependents, checked on Packagist on 
 | ARFA P1, immutable state | Pass: copy-on-write applier (ADR-006); the analyzer cache is the only instance state |
 | ARFA P4, protocol agnostic | Pass |
 | ARFA P5, observability | By delegation (ADR-012, proposed) |
-| §8.4 exception family | Pass (ADR-011) |
-| §18 getters, array returns, final classes | Pass |
+| §8.4 exception family | Historical compatibility debt (ADR-014): Configuration and Runtime coexist until 5.0.0; seven distinct code classes are scheduled |
+| §18 getters, array returns, final classes | Existing conformance tests pass; independent G5 remains open on the current candidate |
 | §18 `object` parameters | Deviation, accepted (ADR-008): the two implementations |
 | §29, §31, §32 tooling and supply chain | Pass (ADR-007) |
 
