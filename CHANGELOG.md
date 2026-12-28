@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows [Kee
   ancestor keeps hidden state, such as `DateTimeImmutable` or a subclass of
   `ArrayObject`. Until 4.1.2 the copy lost that state without an error, or
   failed when it was used. The contract already excluded these objects.
+  Exceptions, `stdClass` and the other classes of PHP and its bundled
+  extensions without hidden state, such as `CURLFile`, `SessionHandler` or
+  `SoapClient`, and their subclasses are still copied. Any other internal class
+  is refused, a class of a third-party extension (PECL) included, even when it
+  has no hidden state.
 
 ### Documentation
 

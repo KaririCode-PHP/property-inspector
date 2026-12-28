@@ -19,6 +19,7 @@ use KaririCode\PropertyInspector\Tests\Fixture\ShadowChild;
 use KaririCode\PropertyInspector\Tests\Fixture\SignUp;
 use KaririCode\PropertyInspector\Tests\Fixture\Suit;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -318,6 +319,145 @@ final class ReflectionChangeApplierTest extends TestCase
         self::assertSame(['order 42 was not saved', 7, $cause], [$copy->getMessage(), $copy->getCode(), $copy->getPrevious()]);
         self::assertSame([$original->getLine(), $original->getTrace()], [$copy->getLine(), $copy->getTrace()]);
         self::assertSame(' acme ', $original->tenant);
+    }
+
+    /** @param \Closure(): object $create */
+    #[Test]
+    #[DataProvider('subclassesOfInternalClassesWithoutHiddenState')]
+    public function aSubclassOfAnInternalClassWithoutHiddenStateIsCopied(\Closure $create): void
+    {
+        $original = $create();
+        $before = (array) $original;
+
+        $copy = new ReflectionChangeApplier()->applyChanges($original, ['label' => 'x']);
+
+        self::assertNotSame($original, $copy);
+        self::assertSame(['label' => 'x'] + $before, ['label' => 'x'] + (array) $copy);
+        self::assertSame('x', ((array) $copy)['label']);
+        self::assertSame($before, (array) $original);
+    }
+
+    /** @return iterable<string, array{\Closure(): object}> */
+    public static function subclassesOfInternalClassesWithoutHiddenState(): iterable
+    {
+        $classes = [
+            \CURLFile::class => static fn(): object => new class ('/tmp/photo.png', 'image/png', 'photo.png') extends \CURLFile {
+                public string $label = ' x ';
+            },
+            \CURLStringFile::class => static fn(): object => new class ('data', 'note.txt', 'text/plain') extends \CURLStringFile {
+                public string $label = ' x ';
+            },
+            \DOMImplementation::class => static fn(): object => new class extends \DOMImplementation {
+                public string $label = ' x ';
+            },
+            \Dom\Implementation::class => static fn(): object => new class extends \Dom\Implementation {
+                public string $label = ' x ';
+            },
+            \EmptyIterator::class => static fn(): object => new class extends \EmptyIterator {
+                public string $label = ' x ';
+            },
+            \IntlChar::class => static fn(): object => new class extends \IntlChar {
+                public string $label = ' x ';
+            },
+            \LibXMLError::class => static fn(): object => new class extends \LibXMLError {
+                public string $label = ' x ';
+            },
+            \Locale::class => static fn(): object => new class extends \Locale {
+                public string $label = ' x ';
+            },
+            \Normalizer::class => static fn(): object => new class extends \Normalizer {
+                public string $label = ' x ';
+            },
+            \PhpToken::class => static fn(): object => new class (\T_STRING, 'name', 3, 10) extends \PhpToken {
+                public string $label = ' x ';
+            },
+            \Reflection::class => static fn(): object => new class extends \Reflection {
+                public string $label = ' x ';
+            },
+            \SessionHandler::class => static fn(): object => new class extends \SessionHandler {
+                public string $label = ' x ';
+            },
+            \SoapClient::class => static fn(): object => new class (null, ['location' => 'http://localhost/', 'uri' => 'urn:orders']) extends \SoapClient {
+                public string $label = ' x ';
+            },
+            \SoapHeader::class => static fn(): object => new class ('urn:orders', 'tenant', 'acme') extends \SoapHeader {
+                public string $label = ' x ';
+            },
+            \SoapParam::class => static fn(): object => new class ('acme', 'tenant') extends \SoapParam {
+                public string $label = ' x ';
+            },
+            \SoapVar::class => static fn(): object => new class ('acme', 101) extends \SoapVar {
+                public string $label = ' x ';
+            },
+            \php_user_filter::class => static fn(): object => new class extends \php_user_filter {
+                public string $label = ' x ';
+            },
+        ];
+
+        foreach ($classes as $parent => $create) {
+            if (class_exists($parent)) {
+                yield $parent => [$create];
+            }
+        }
+    }
+
+    #[Test]
+    public function aCopiedDomImplementationStillCreatesDocuments(): void
+    {
+        $copy = new ReflectionChangeApplier()->applyChanges(new \DOMImplementation(), []);
+
+        self::assertSame('order', $copy->createDocument(null, 'order')->documentElement?->nodeName);
+    }
+
+    #[Test]
+    public function anInternalObjectWithoutHiddenStateIsCopied(): void
+    {
+        $original = new \CURLFile('/tmp/photo.png', 'image/png', 'photo.png');
+
+        $copy = new ReflectionChangeApplier()->applyChanges($original, ['postname' => 'avatar.png']);
+
+        self::assertSame(['/tmp/photo.png', 'image/png', 'avatar.png'], [$copy->getFilename(), $copy->getMimeType(), $copy->getPostFilename()]);
+        self::assertSame('photo.png', $original->getPostFilename());
+    }
+
+    #[Test]
+    public function aDirectoryIsCopiedWithItsHandle(): void
+    {
+        $original = dir(__DIR__);
+        self::assertInstanceOf(\Directory::class, $original);
+
+        $copy = new ReflectionChangeApplier()->applyChanges($original, []);
+
+        self::assertNotSame($original, $copy);
+        self::assertSame([$original->path, $original->handle], [$copy->path, $copy->handle]);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[DataProvider('subclassesOfInternalClassesWithHiddenState')]
+    public function aSubclassOfAnInternalClassWithHiddenStateCannotBeCopied(object $original): void
+    {
+        $this->assertNotCopyable($original);
+    }
+
+    /** @return iterable<string, array{object}> */
+    public static function subclassesOfInternalClassesWithHiddenState(): iterable
+    {
+        yield \ArrayObject::class => [new class ([1, 2]) extends \ArrayObject {}];
+        yield \DateInterval::class => [new class ('P1D') extends \DateInterval {}];
+        yield \SplFileInfo::class => [new class ('/tmp/photo.png') extends \SplFileInfo {}];
+        yield \SplObjectStorage::class => [new class extends \SplObjectStorage {}];
+        yield \IteratorIterator::class => [new class (new \EmptyIterator()) extends \IteratorIterator {}];
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aDynamicPropertyOnASubclassOfAnAcceptedInternalClassIsRefused(): void
+    {
+        $original = new #[\AllowDynamicProperties] class ('/tmp/photo.png') extends \CURLFile {};
+        $original->{'note'} = 'synthetic note';
+
+        $this->assertNotCopyable($original);
     }
 
     private function assertNotCopyable(object $original): void

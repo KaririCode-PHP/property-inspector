@@ -45,7 +45,7 @@ A copy that writes level by level therefore initializes that slot twice and fail
 
 - Constructor invariants are skipped. The pipeline must validate the copy after the rebuild (sanitize, then validate).
 - Virtual (hook-only) properties have no storage: they are computed on the copy and cannot be copied.
-- Objects whose state is not in declared properties, such as an internal class or ancestor that keeps hidden state (`DateTimeImmutable`, `ArrayObject`) and actual dynamic state, cannot be copied (2523). A class that extends `stdClass`, and any `Throwable`, keeps its state in declared properties and is copied; enums that cannot be allocated likewise raise 2523. A class that permits dynamic properties but holds only declared state remains supported. The operation copies declared values shallowly, not referenced objects recursively.
+- Objects whose state is not in declared properties, such as an internal class or ancestor that keeps hidden state (`DateTimeImmutable`, `ArrayObject`) and actual dynamic state, cannot be copied (2523). Any `Throwable`, and the internal classes that `ReflectionChangeApplier` lists because they keep no hidden state (`stdClass`, `CURLFile`, `SessionHandler` and others, subclasses included), are copied. PHP cannot tell at run time whether an internal class keeps hidden state, so a class that is not on the list, one of a third-party extension included, is refused; enums that cannot be allocated likewise raise 2523. A class that permits dynamic properties but holds only declared state remains supported. The operation copies declared values shallowly, not referenced objects recursively.
 
 ## ARFA 1.3
 
