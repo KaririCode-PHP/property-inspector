@@ -10,13 +10,7 @@ composer infection          # mutation testing, MSI >= 80% (needs pcov or Xdebug
 composer sbom               # CycloneDX 1.5 SBOM into build/
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-013). Install it once (PHP 8.4+):
-
-```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
-```
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-013). Install once (PHP 8.4+) the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`): download its `kcode.phar` from the [releases](https://github.com/KaririCode-PHP/devkit/releases), check the SHA-256 against the pinned one and put it on your `PATH` as `kcode`.
 
 ## Code rules (KaririCode Spec V4.3.3)
 
@@ -34,7 +28,7 @@ sudo mv kcode.phar /usr/local/bin/kcode
   - catches that do not re-throw.
 
   The one accepted deviation (`object` parameters, ADR-008) is listed exactly in `tests/Conformance/SpecConformanceTest.php`.
-- **Exceptions.** A failure of this package is a final class implementing `Exception\PropertyInspectionException` (family `Runtime`), built by a named factory, with a `[PI_<code>]` message that never echoes the cause or a value (ADR-011). Exceptions from handlers and property hooks are never wrapped (ADR-010).
+- **Exceptions.** A failure of this package is a final class implementing `Exception\PropertyInspectionException` (family `Configuration`, ADR-014), built by a named factory, with a `[PI_<code>]` message that never echoes the cause or a value (ADR-011). Exceptions from handlers and property hooks are never wrapped (ADR-010).
 - **Tests.**
   - Every bug fix ships with a test that fails without it.
   - Tests that prove the package's own failures surface as `PropertyInspectionException` carry `#[Group('fail-closed')]`.

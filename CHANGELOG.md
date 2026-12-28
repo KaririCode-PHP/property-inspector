@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [4.1.3] — Unreleased
 
+### Documentation
+
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ### Fixed
 
 - Enforce the existing declared user-defined-state precondition of the
