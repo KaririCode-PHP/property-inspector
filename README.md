@@ -244,7 +244,7 @@ inspect($dpo, Sanitize::class, $handler)
 applyChanges($dpo, $changes)
   └─ check where the state lives          (hidden or dynamic state → 2523)
   └─ resolve names                        (unknown → 2520, static → 2521)
-  └─ newInstanceWithoutConstructor()      (enum or internal final class → 2523)
+  └─ newInstanceWithoutConstructor()      (enum or most internal final classes → 2523)
   └─ copy every storage slot once, raw    (no set hooks)
   └─ assign each change                   (set hooks run; \Error → 2522)
 ```
@@ -253,7 +253,7 @@ applyChanges($dpo, $changes)
 
 - A private property of a parent class is not inspected; it is copied ([SPEC-001](docs/spec/SPEC-001-property-inspection-pipeline.md)).
 - Virtual (hook-only) properties have no storage: they are computed on the copy, never copied ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
-- Objects whose state is not represented entirely by declared user-defined properties (an internal class or ancestor that keeps hidden state, such as `DateTimeImmutable` or `ArrayObject`, and actual dynamic state), and enums that cannot be instantiated, are rejected (2523). Exceptions and the classes of PHP and its bundled extensions without hidden state, such as `stdClass` or `CURLFile`, are copied, subclasses included; every other class of a third-party extension is rejected ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
+- Objects whose state is not represented entirely by declared user-defined properties (an internal class or ancestor that keeps hidden state, such as `DateTimeImmutable` or `ArrayObject`, and actual dynamic state), and enums that cannot be instantiated, are rejected (2523). Exceptions and the classes of PHP and its bundled extensions without hidden state, such as `stdClass` or `CURLFile`, are copied, subclasses included; every other non-final class of a third-party extension is rejected. A property with a default value that was removed with `unset()` has its default again in the copy ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
 - The copy is shallow with respect to nested objects and references. Keep handlers and hooks free of mutations to shared state.
 - The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
 - `applyChanges()` also writes private and protected properties: take the names from your own code, never from the fields of a request ([SECURITY.md](SECURITY.md)).

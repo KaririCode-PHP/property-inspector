@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
-- `applyChanges()` no longer returns an incomplete copy. It now throws
+- `applyChanges()` no longer drops dynamic or hidden state silently. It now throws
   `ChangeRejectedException` (2523) for an object that holds dynamic properties,
   a `stdClass` with values included, and for an object whose internal class or
   ancestor keeps hidden state, such as `DateTimeImmutable` or a subclass of
@@ -15,8 +15,11 @@ All notable changes to this project are documented here. The format follows [Kee
   Exceptions, `stdClass` and the other classes of PHP and its bundled
   extensions without hidden state, such as `CURLFile`, `SessionHandler` or
   `SoapClient`, and their subclasses are still copied. Any other internal class
-  is refused, a class of a third-party extension (PECL) included, even when it
-  has no hidden state.
+  that is not final is refused, a class of a third-party extension (PECL)
+  included, even when it has no hidden state. For final internal classes nothing
+  changes: PHP itself refuses those that need their own allocation.
+  One limit stays as in 4.1.2: a property with a default value that was removed
+  with `unset()` has its default again in the copy.
 
 ### Documentation
 

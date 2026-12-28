@@ -33,7 +33,8 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  * properties of parent classes included and a property redeclared by a
  * subclass only once. Changed properties are assigned, so their set hooks
  * run; an \Exception thrown by a hook propagates unchanged (ADR-010). An
- * uninitialized property stays uninitialized unless $changes sets it.
+ * uninitialized property stays uninitialized unless $changes sets it, except
+ * that a property with a default value that was unset() gets its default back.
  * Failures raise ChangeRejectedException (2520 unknown name, 2521 static
  * property, 2522 rejected value, 2523 class that cannot be copied) instead of
  * returning a partial copy.
@@ -121,7 +122,7 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
 
     /**
      * Readonly classes cannot have dynamic properties or an internal ancestor.
-     * Internal final classes are refused by native allocation, preserving its cause.
+     * Native allocation refuses the internal final classes that have their own allocator, preserving its cause.
      * For other classes, refuse state that the declared storage-slot copy cannot preserve.
      * A Throwable and the listed internal classes keep all of their state in declared
      * properties: the copy is complete for them.
