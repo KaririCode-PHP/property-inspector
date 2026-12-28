@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [4.1.3] — Unreleased
+## [Unreleased]
+
+## [4.1.3] — 2026-12-28
 
 ### Fixed
 
@@ -32,7 +34,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- Adopt KaririCode DevKit 1.14.0 and its first-party cognitive
+- Adopt KaririCode DevKit 1.15.0 and its first-party cognitive
   complexity checks (Specification 4.10.1, E-099), replacing the
   abandoned external rule. CI and release PHAR pins and the tool lock are
   updated; the analysis scope and complexity limits are unchanged.
@@ -43,6 +45,9 @@ All notable changes to this project are documented here. The format follows [Kee
   measurements are identical for all four lanes; the original baseline
   no longer reproduces within 1% on this build. The workload, modes,
   runtime lock and tolerance are unchanged.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ## [4.1.2] — 2026-12-20
 

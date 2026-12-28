@@ -4,7 +4,7 @@
 |---|---|
 | Component | kariricode/property-inspector 4.1.3 |
 | Status | Final |
-| Standards | KaririCode Spec V4.3.3 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 1 · kariricode/contract 2.12.0 |
+| Standards | KaririCode Specification 4.11.0 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 1 · kariricode/contract 2.12.0 |
 | Date | 2026-10-27 |
 
 ## 1. Purpose

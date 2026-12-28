@@ -12,7 +12,7 @@ composer sbom               # CycloneDX 1.5 SBOM into build/
 
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-013). Install once (PHP 8.4+) the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`): download its `kcode.phar` from the [releases](https://github.com/KaririCode-PHP/devkit/releases), check the SHA-256 against the pinned one and put it on your `PATH` as `kcode`.
 
-## Code rules (KaririCode Spec V4.3.3)
+## Code rules (KaririCode Spec V4.11.0)
 
 - **Files.** `declare(strict_types=1)`, one type per file, PSR-4, PER Coding Style 3.0.
 - **Type docblocks.** Each states:
