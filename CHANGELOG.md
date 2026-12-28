@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The README opens with what the package is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
+- *Upgrading* in the README covers the breaking change of 4.0.0: a handler
+  keeps the parameter names of the interface.
 
 ### Fixed
 
@@ -15,8 +17,8 @@ All notable changes to this project are documented here. The format follows [Kee
   copy operation: internal class state, internal ancestors and actual dynamic
   state are rejected before allocation with existing configuration code 2523
   and a diagnostic cause. Supported object-copy semantics are unchanged.
-- Make the standalone usage example copy-paste executable and update current
-  conformance and security documentation without claiming release admission.
+- Make the standalone usage example copy-paste executable and update the
+  conformance and security documentation.
 
 ### Changed
 

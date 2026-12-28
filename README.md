@@ -348,7 +348,12 @@ The 5 public types tagged `@api` are covered: within a major version, a release 
 
 ## Upgrading
 
-3.0 is a major release; see [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
+**From 3.x to 4.0.** A class that implements `PropertyAttributeHandler` must keep
+the parameter names of the interface: `$propertyName`, `$attribute` and `$value`.
+The inspector calls `handleAttribute()` with named arguments, so a renamed
+parameter makes PHP throw an `Error`. Nothing else changes.
+
+**From 2.x to 3.0.** See [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
 
 - depend on `kariricode/contract:^2.12`;
 - pass the attribute class to `inspect()`;

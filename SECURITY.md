@@ -27,4 +27,4 @@ Security-relevant behaviour:
   - Messages never contain the cause's message or a rejected value (E-047).
   - Exceptions from your handler or your property hooks propagate unchanged.
 
-Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [current candidate quality record](docs/quality/QD-V4103-COMPLIANCE.md); older records are retained.
+Threat model and ASVS 5.0 requirement map: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Measured checks: [quality record](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier releases stay in [docs/quality](docs/quality).

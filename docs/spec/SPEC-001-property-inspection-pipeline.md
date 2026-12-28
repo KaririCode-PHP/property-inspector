@@ -115,7 +115,7 @@ Migration from 2.x: UPGRADE-3.0.md. Today's dependents, checked on Packagist on 
 | ARFA P4, protocol agnostic | Pass |
 | ARFA P5, observability | By delegation (ADR-012, proposed) |
 | §8.4 exception family | Historical compatibility debt (ADR-014): Configuration and Runtime coexist until 5.0.0; seven distinct code classes are scheduled |
-| §18 getters, array returns, final classes | Existing conformance tests pass; independent G5 remains open on the current candidate |
+| §18 getters, array returns, final classes | Pass: `SpecConformanceTest` |
 | §18 `object` parameters | Deviation, accepted (ADR-008): the two implementations |
 | §29, §31, §32 tooling and supply chain | Pass (ADR-007) |
 

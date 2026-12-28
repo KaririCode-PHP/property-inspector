@@ -19,7 +19,7 @@
 | [ADR-013](adr/ADR-013-toolchain-through-kcode.md) | Toolchain through KaririCode Devkit with the root configs | Accepted, amends ADR-007 |
 | [ADR-014](adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md) | Specification 4.8.1: the Configuration family, typed data, one code per class in 5.0.0 | Accepted, amends ADR-011 |
 | [ADR-015](adr/ADR-015-instruction-lanes-for-the-request-path.md) | Instruction lanes for `inspect()` and `applyChanges()`, on the request path | Accepted |
-| [QD-V4103](quality/QD-V4103-COMPLIANCE.md) | Current candidate evidence and remaining controls | Incomplete |
+| [QD-V4103](quality/QD-V4103-COMPLIANCE.md) | Quality record of 4.1.3, reviewed against Specification 4.10.3 | Current |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Gate results against Specification 4.8.1 | Historical |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Gate results against Specification 4.6.0 | Superseded |
 | [QD-V433](quality/QD-V433-COMPLIANCE.md) | Gate results | Superseded |
