@@ -332,16 +332,7 @@ and `$propertyName`.
 
 This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
-| Metric | Measured value |
-|---|---|
-| PHP source files | 8 |
-| Runtime dependencies | 1 (`kariricode/contract`) |
-| Tests | 92 (378 assertions; includes conformance) |
-| Fail-closed group | 16 tests (52 assertions) |
-| PHPStan / Psalm | level max / errorLevel 1, no errors |
-| Algorithmic cost audit / complexity | 0 findings / 31 methods, 0 accepted breaches |
-| Mutation score | 100% (118 of 118 direct kills; no errors or timeouts) |
-| Specification declaration / ARFA / ASVS | 4.8.1 / 1.3 Level 1 / 5.0 Level 1 |
+The record holds the results of the tests, the static analysis, the complexity checks and the mutation testing. The package has 8 source files and one runtime dependency, `kariricode/contract`.
 
 ## Compatibility
 

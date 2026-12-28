@@ -39,12 +39,9 @@ All notable changes to this project are documented here. The format follows [Kee
   abandoned external rule. CI and release PHAR pins and the tool lock are
   updated; the analysis scope and complexity limits are unchanged.
 
-- Refresh the instruction baseline exclusively from unchanged main
-  `1eb6a5257301867cc0d0d631f93824de8dddd4aa` using the
-  DevKit command, PHP 8.4.28 and Valgrind 3.24.0. Same-path A/B
-  measurements are identical for all four lanes; the original baseline
-  no longer reproduces within 1% on this build. The workload, modes,
-  runtime lock and tolerance are unchanged.
+- The baseline of the instruction counts was measured again on the code of 4.1.2, with PHP 8.4.28 and
+  Valgrind 3.24.0, because the old one no longer reproduced within 1% on this build. Applications are
+  not affected.
 - The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
   record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
   KaririCode DevKit 1.15.0, pinned by version and SHA-256.
