@@ -34,15 +34,36 @@ use KaririCode\Contract\Exception\Runtime;
  * not wrapped: they reach the caller unchanged and keep their family
  * (ADR-010).
  *
+ * Preconditions: catch it, do not implement it; only the exceptions of this
+ * package carry it.
+ *
  * Thread-safety: an exception is immutable once created.
+ *
+ * Side effects: none.
  *
  * Example:
  *
- *     try {
- *         $inspector->inspect($signUp, Sanitize::class, $rules);
- *     } catch (PropertyInspectionException $fault) {
- *         $logger->error($fault->getMessage(), ['code' => $fault->getCode()]);
- *     }
+ * ```php
+ * use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
+ * use KaririCode\PropertyInspector\Exception\PropertyInspectionException;
+ *
+ * final readonly class SignUp
+ * {
+ *     public function __construct(public string $email) {}
+ * }
+ *
+ * $code = null;
+ *
+ * try {
+ *     (new ReflectionChangeApplier())->applyChanges(new SignUp('a@b.c'), ['nickname' => 'Wal']);
+ * } catch (PropertyInspectionException $fault) {
+ *     $code = $fault->getCode();
+ * }
+ *
+ * assert($code === 2520);
+ * ```
+ *
+ * References: ADR-010; ADR-011; ADR-014.
  *
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/adr/ADR-011-exception-model-3-0.md
  * @see \KaririCode\Contract\Exception\Configuration

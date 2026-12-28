@@ -24,8 +24,16 @@ namespace KaririCode\PropertyInspector\Exception;
  *
  * Example:
  *
- *     throw ChangeRejectedException::unknownProperty(SignUp::class, 'nickname');
- *     // [PI_2520] SignUp has no writable property named "nickname".
+ * ```php
+ * use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
+ *
+ * $fault = ChangeRejectedException::unknownProperty('SignUp', 'nickname');
+ *
+ * assert($fault->getCode() === 2520 && $fault->propertyName === 'nickname');
+ * assert($fault->getMessage() === '[PI_2520] SignUp has no writable property named "nickname".');
+ * ```
+ *
+ * References: ADR-011; ADR-014; Specification errata E-047.
  *
  * @see PropertyInspectionException
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/adr/ADR-011-exception-model-3-0.md

@@ -12,8 +12,8 @@ Finds the properties of an object that carry an attribute, processes them and wr
 
 PHP attributes let an object declare its own rules, such as `#[Sanitize('trim')]`
 on a property, but every tool that acts on them writes the same reflection
-loop, and none can write a result back to a readonly object. This package does
-both steps. With it you can build a sanitizer, a validator, a mapper or a
+loop, and a readonly object cannot take the result in place. This package does
+both steps: it reads the declarations and writes the result to a copy. With it you can build a sanitizer, a validator, a mapper or a
 serializer driven by attributes, encrypt or mask the fields an attribute marks,
 or produce a changed copy of a readonly object by property name.
 
@@ -31,6 +31,7 @@ container and no running service.
 - [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
 - [Upgrading](#upgrading)
@@ -83,8 +84,9 @@ and accept this package as their inspector.
 - **[Failures that say whose they are](docs/adr/ADR-011-exception-model-3-0.md).**
   A wrong declaration or change set raises an exception of this package, with
   a stable code (2503 to 2523), the class and property as typed data, and no
-  value in the message. What your handler or a property hook throws reaches
-  the caller unchanged, so a validation failure can still become a 422.
+  value in the message. What your handler throws, and an `\Exception` of a
+  property hook, reach the caller unchanged, so a validation failure can still
+  become a 422. An `\Error` raised while a value is assigned becomes code 2522.
 
 ## Requirements
 
@@ -232,7 +234,7 @@ final readonly class Sanitizer
 
 ## The inspection pipeline
 
-```
+```text
 inspect($dpo, Sanitize::class, $handler)
   └─ AttributeAnalyzer (cached per class × attribute class)
        getProperties() → getAttributes(Sanitize::class, IS_INSTANCEOF) → newInstance()
@@ -253,13 +255,14 @@ applyChanges($dpo, $changes)
 - Objects whose state is not represented entirely by declared user-defined properties (including internal classes, internal ancestors and actual dynamic state), and enums that cannot be instantiated, are rejected (2523) ([ADR-006](docs/adr/ADR-006-immutable-change-application.md)).
 - The copy is shallow with respect to nested objects and references. Keep handlers and hooks free of mutations to shared state.
 - The copy's constructor does not run: validate the copy before trusting it ([SECURITY.md](SECURITY.md)).
+- `applyChanges()` also writes private and protected properties: take the names from your own code, never from the fields of a request ([SECURITY.md](SECURITY.md)).
 - Until the API has generics, static analysis cannot relate the type of an input to the type of its copy ([ADR-008](docs/adr/ADR-008-object-typed-inspection-api.md)).
 
 ## Architecture
 
 ### Source layout
 
-```
+```text
 src/
 ├── Core/
 │   ├── ReflectionPropertyInspector.php   implements Contract\Inspection\PropertyInspector
@@ -308,6 +311,21 @@ implementation (Specification §31). In 5.0.0 the exceptions of this package
 leave the `Runtime` family and stay in `Configuration`
 ([ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md)):
 catch the package's marker `PropertyInspectionException`, or `Configuration`.
+
+## Errors
+
+Both exceptions implement `PropertyInspectionException` and carry `$className`
+and `$propertyName`.
+
+| Code | Exception | Thrown when |
+|---|---|---|
+| 2503 | `InspectionFailedException` | an attribute cannot be instantiated |
+| 2506 | `InspectionFailedException` | the constructor of an attribute throws |
+| 2507 | `InspectionFailedException` | a property that carries the attribute is not initialized |
+| 2520 | `ChangeRejectedException` | no writable property has the given name |
+| 2521 | `ChangeRejectedException` | the named property is static |
+| 2522 | `ChangeRejectedException` | the property rejects the new value |
+| 2523 | `ChangeRejectedException` | the class cannot be copied |
 
 ## Conformance
 

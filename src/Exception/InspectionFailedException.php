@@ -22,8 +22,16 @@ namespace KaririCode\PropertyInspector\Exception;
  *
  * Example:
  *
- *     throw InspectionFailedException::uninitializedProperty(SignUp::class, 'email');
- *     // [PI_2507] SignUp::$email carries a matching attribute but is not initialized.
+ * ```php
+ * use KaririCode\PropertyInspector\Exception\InspectionFailedException;
+ *
+ * $fault = InspectionFailedException::uninitializedProperty('SignUp', 'email');
+ *
+ * assert($fault->getCode() === 2507 && $fault->propertyName === 'email');
+ * assert($fault->getMessage() === '[PI_2507] SignUp::$email carries a matching attribute but is not initialized.');
+ * ```
+ *
+ * References: ADR-011; ADR-014; Specification errata E-047.
  *
  * @see PropertyInspectionException
  * @see https://github.com/KaririCode-PHP/property-inspector/blob/main/docs/adr/ADR-011-exception-model-3-0.md

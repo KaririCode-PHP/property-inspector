@@ -22,5 +22,5 @@
 | [QD-V4103](quality/QD-V4103-COMPLIANCE.md) | Current candidate evidence and remaining controls | Incomplete |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Gate results against Specification 4.8.1 | Historical |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Gate results against Specification 4.6.0 | Superseded |
-| [QD-V433](quality/QD-V433-COMPLIANCE.md) | Gate results | Pending release |
+| [QD-V433](quality/QD-V433-COMPLIANCE.md) | Gate results | Superseded |
 | [Threat model](security/THREAT-MODEL.md) | Threats and mitigations | Current |

@@ -38,8 +38,22 @@ use KaririCode\PropertyInspector\Exception\ChangeRejectedException;
  *
  * Example:
  *
- *     $clean = (new ReflectionChangeApplier())->applyChanges($signUp, ['email' => 'walmir@kariricode.org']);
- *     // $clean !== $signUp, and $signUp->email is unchanged
+ * ```php
+ * use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
+ *
+ * final readonly class SignUp
+ * {
+ *     public function __construct(public string $email) {}
+ * }
+ *
+ * $signUp = new SignUp(' walmir@kariricode.org ');
+ * $clean = (new ReflectionChangeApplier())->applyChanges($signUp, ['email' => trim($signUp->email)]);
+ *
+ * assert($clean->email === 'walmir@kariricode.org');
+ * assert($signUp->email === ' walmir@kariricode.org ');
+ * ```
+ *
+ * References: SPEC-001; ADR-006; ADR-010; ARFA 1.3 P1.
  *
  * @see \KaririCode\Contract\Inspection\PropertyChangeApplier
  * @see https://wiki.php.net/rfc/readonly_properties_v2
