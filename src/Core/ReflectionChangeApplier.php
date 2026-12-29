@@ -209,10 +209,32 @@ final readonly class ReflectionChangeApplier implements PropertyChangeApplier
     private function copyStoredState(\ReflectionClass $class, object $source, object $copy, array $targets): void
     {
         foreach ($this->storageSlots($class) as $property) {
-            if (! $this->isTarget($property, $targets) && $property->isInitialized($source)) {
+            if ($this->isTarget($property, $targets)) {
+                continue;
+            }
+            if (! $property->isInitialized($source)) {
+                if ($property->isInitialized($copy)) {
+                    $this->clearDefault($property, $copy);
+                }
+            } else {
                 $property->setRawValue($copy, $property->getRawValue($source));
             }
         }
+    }
+
+    private function clearDefault(\ReflectionProperty $property, object $copy): void
+    {
+        $scope = $property->getDeclaringClass();
+        if ($scope->isInternal()) {
+            throw ChangeRejectedException::notCopyable($copy::class, new \ReflectionException('Cannot unset internal storage.'));
+        }
+        $clear = \Closure::bind(closure: static function (object $target, string $name): void {
+            unset($target->{$name});
+        }, newThis: null, newScope: $scope->getName());
+        if ($clear === null) {
+            throw ChangeRejectedException::notCopyable($copy::class, new \ReflectionException('Cannot access property scope.'));
+        }
+        $clear($copy, $property->getName());
     }
 
     /**

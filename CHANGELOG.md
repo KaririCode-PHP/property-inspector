@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep unset properties uninitialized in copies.
+
 ### Documentation
 
 - The README, under *Compatibility*, and ADR-006 name what `applyChanges()` refuses since
