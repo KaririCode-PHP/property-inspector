@@ -7,7 +7,7 @@ composer install            # from composer.lock: kariricode/contract only
 kcode init                  # install the toolchain pinned in devkit.php into .kcode/
 composer quality            # cs-check, phpstan (max), psalm (1), complexity, tests, conformance, security
 composer infection          # mutation testing, MSI >= 80% (needs pcov or Xdebug)
-composer sbom               # CycloneDX 1.5 SBOM into build/
+composer sbom               # CycloneDX 1.5 SBOM into sbom.cdx.json
 ```
 
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-013). Install once (PHP 8.4+) the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`): download its `kcode.phar` from the [releases](https://github.com/KaririCode-PHP/devkit/releases), check the SHA-256 against the pinned one and put it on your `PATH` as `kcode`.
@@ -38,4 +38,4 @@ composer sbom               # CycloneDX 1.5 SBOM into build/
 
 - **ADRs** go in `docs/adr/` using the sections Context, Decision, Alternatives Considered, Consequences, ARFA 1.3 and References.
 - **Commits** follow Conventional Commits.
-- **Releases** follow Semantic Versioning. Tags should be signed (`git tag -s`); releases created from the GitHub UI are not, for now.
+- **Releases** follow Semantic Versioning. Each release is a signed tag (`git tag -s`) on the revision whose gates passed (§32.2).

@@ -57,3 +57,9 @@ A copy that writes level by level therefore initializes that slot twice and fail
 - PHP RFC: Property hooks (`ReflectionProperty::setRawValue()`) — https://wiki.php.net/rfc/property-hooks
 - PHP manual, `ReflectionClass::newInstanceWithoutConstructor()` — https://www.php.net/manual/en/reflectionclass.newinstancewithoutconstructor.php
 - kariricode/contract 2.12.0, ADR-007 and SPEC-001 §2.4.
+
+## Amendment — 4.1.3 (2026-12-28)
+
+Up to 4.1.2, `applyChanges()` also copied an object with dynamic properties and an object of an internal class with hidden state, such as `DateTimeImmutable` or a subclass of `ArrayObject`. The copy did not have that state, or it failed when it was used. The contract already asked for a class whose state lives in declared properties. Since 4.1.3 such an object is refused before anything is allocated (2523).
+
+KaririCode Specification 4.11.0 §32.3 does not allow a release to narrow what it accepts within a major version. It is therefore an exception of this package, to correct a wrong result, and the README names it under *Compatibility*. It does not wait for 5.0, because until then a copy could lose data without an error. An application keeps the state in declared properties, or writes a `PropertyChangeApplier` of its own for a class that it cannot change.

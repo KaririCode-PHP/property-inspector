@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Documentation
+
+- The README, under *Compatibility*, and ADR-006 name what `applyChanges()` refuses since
+  4.1.3, an object with state outside its declared properties, as an exception to the
+  compatibility promise.
+- SECURITY.md describes the supply chain: what the runtime dependency is for, how the
+  locks are audited, how the SBOM is written and how releases are signed. CONTRIBUTING.md
+  no longer says that some releases are not signed, and names the file of the SBOM.
+
 ## [4.1.3] — 2026-12-28
 
 ### Fixed

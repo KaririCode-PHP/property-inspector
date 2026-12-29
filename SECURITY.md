@@ -46,3 +46,18 @@ They are targets, not guarantees. Specification §24.6 applies as well: a report
 acknowledged within 7 days and triaged within 14, in private, and disclosure is
 coordinated. A stricter deadline of another policy comes first. An exception
 records its reason, the mitigation, an owner and an expiry date.
+
+## Supply chain
+
+- There is one runtime dependency, `kariricode/contract`: the interfaces of the
+  inspector, the change applier and the attribute handler, and the families of
+  the exceptions.
+- `composer.lock` and `devkit.lock` are committed. `composer security` audits
+  the runtime and the toolchain, scans the tree for secrets and runs the
+  fail-closed tests. CI runs it on `main` and on every pull request to it, and
+  the release workflow runs it before it publishes.
+- `composer sbom` writes a CycloneDX 1.5 document from both locks. The release
+  workflow adds it to the GitHub release as an asset.
+- CI and the release workflow check the SHA-256 of KaririCode DevKit before it
+  runs, and pin every action by its full commit SHA.
+- Each release is a signed tag (Specification 4.11.0 §32.2).
