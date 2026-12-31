@@ -23,16 +23,18 @@ gc_disable();
 
 const LANE_OBJECTS = 1_000;
 
-final readonly class LaneProfile
-{
-    public function __construct(
-        public string $email,
-        public string $name,
-        public int $age,
-        public string $locale,
-        public bool $terms,
-        public ?string $referrer = null,
-    ) {}
+if (!class_exists(LaneProfile::class, false)) {
+    final readonly class LaneProfile
+    {
+        public function __construct(
+            public string $email,
+            public string $name,
+            public int $age,
+            public string $locale,
+            public bool $terms,
+            public ?string $referrer = null,
+        ) {}
+    }
 }
 
 $passes = (int) ($argv[1] ?? 1);

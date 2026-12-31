@@ -36,6 +36,19 @@ final class ReflectionChangeApplierTest extends TestCase
     // ── semantics of Contract\Inspection\PropertyChangeApplier (contract SPEC-001 §2.4) ──
 
     #[Test]
+    public function reviewPreservesUnsetDefaults(): void
+    {
+        $source = new class {
+            public string $name = 'old';
+            public string $label = 'default';
+            public $other = null;
+        };
+        unset($source->label, $source->other);
+        $copy = new ReflectionChangeApplier()->applyChanges($source, ['name' => 'new']);
+        self::assertSame(['name' => 'new'], get_object_vars($copy));
+    }
+
+    #[Test]
     public function theCopyHoldsTheChangesAndTheReadonlyOriginalIsUntouched(): void
     {
         $signUp = self::signUp();
