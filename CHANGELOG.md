@@ -17,6 +17,12 @@ All notable changes to this project are documented here. The format follows [Kee
   locks are audited, how the SBOM is written and how releases are signed. CONTRIBUTING.md
   no longer says that some releases are not signed, and names the file of the SBOM.
 
+### Tests
+
+- The instruction lane `property-apply-mutable` counts `applyChanges()` for a class that
+  is not readonly, where the applier looks for dynamic and hidden state. Its baseline is
+  still to be taken on the reference build.
+
 ## [4.1.3] — 2026-12-28
 
 ### Fixed

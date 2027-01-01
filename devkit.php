@@ -14,6 +14,7 @@ return [
         'benchmarks' => [
             'property-inspect' => ['script' => 'tools/quality/lane-inspect.php'],
             'property-apply' => ['script' => 'tools/quality/lane-apply.php'],
+            'property-apply-mutable' => ['script' => 'tools/quality/lane-apply-mutable.php'],
         ],
         'modes' => ['opcache', 'jit'],
         'tolerance' => 0.01,
