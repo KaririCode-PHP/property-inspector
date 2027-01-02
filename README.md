@@ -93,7 +93,7 @@ and accept this package as their inspector.
 | Requirement | Version |
 |---|---|
 | PHP | 8.4 or higher |
-| kariricode/contract | ^2.12 |
+| kariricode/contract | ^3.0 |
 
 ## Installation
 
@@ -303,7 +303,7 @@ Index of all documents: [docs/README.md](docs/README.md).
 
 | Package | Role |
 |---|---|
-| `kariricode/contract` ^2.12 | Defines `Inspection\PropertyInspector`, `PropertyAttributeHandler` and `PropertyChangeApplier` |
+| `kariricode/contract` ^3.0 | Defines `Inspection\PropertyInspector`, `PropertyAttributeHandler` and `PropertyChangeApplier` |
 | sanitizer, transformer, serializer, normalizer, mapper | Use both services through the contract; their handlers implement `PropertyAttributeHandler` |
 | validator | Uses the inspector through the contract |
 
@@ -355,7 +355,7 @@ parameter makes PHP throw an `Error`. Nothing else changes.
 
 **From 2.x to 3.0.** See [UPGRADE-3.0.md](UPGRADE-3.0.md). In short:
 
-- depend on `kariricode/contract:^2.12`;
+- depend on `kariricode/contract:^3.0`;
 - pass the attribute class to `inspect()`;
 - make handlers implement `handleAttribute(): void` only;
 - write back with `applyChanges()`, which returns a copy;

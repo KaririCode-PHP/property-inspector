@@ -27,7 +27,7 @@
     ],
     "require": {
         "php": "^8.4",
-        "kariricode/contract": "^2.12"
+        "kariricode/contract": "^3.0"
     },
     "autoload": {
         "psr-4": {

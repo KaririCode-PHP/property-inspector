@@ -282,7 +282,7 @@ final class SpecConformanceTest extends TestCase
         );
         // The contract is the only runtime dependency (§31, ADR-009).
         self::assertSame(['php', 'kariricode/contract'], array_keys((array) ($composer['require'] ?? [])));
-        self::assertSame('^2.12', $composer['require']['kariricode/contract'] ?? null, 'the Inspection contracts arrive in 2.12.0');
+        self::assertSame('^3.0', $composer['require']['kariricode/contract'] ?? null, 'Contract 3 only; the Inspection contracts came with 2.12.0');
         // kcode installs the toolchain and runs the root configs (ADR-013): no
         // require-dev, and every tool pinned to an exact version in devkit.php.
         self::assertArrayNotHasKey('require-dev', $composer);

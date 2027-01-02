@@ -4,7 +4,7 @@
 |---|---|
 | Component | kariricode/property-inspector 4.1.3 |
 | Status | Final |
-| Standards | KaririCode Specification 4.11.0 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 1 · kariricode/contract 2.12.0 |
+| Standards | KaririCode Specification 4.11.0 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 1 · kariricode/contract 3.0 |
 | Date | 2026-10-27 |
 
 ## 1. Purpose
@@ -38,7 +38,7 @@ processor ── applyChanges($dpo, $changes) ───────────�
 
 ## 3. Contracts and Invariants
 
-The contracts are defined in kariricode/contract 2.12.0:
+The contracts are defined in kariricode/contract, since 2.12.0:
 
 ```php
 namespace KaririCode\Contract\Inspection;
@@ -95,7 +95,7 @@ interface PropertyChangeApplier   { public function applyChanges(object $object,
 
 | Package | Role | Through |
 |---|---|---|
-| kariricode/contract 2.12.0 | defines the three interfaces | `Contract\Inspection\*` |
+| kariricode/contract 3.0 | defines the three interfaces | `Contract\Inspection\*` |
 | sanitizer, transformer, serializer, validator | consume `PropertyInspector` and `PropertyChangeApplier`; their handlers implement `PropertyAttributeHandler` | the contract only (Spec §31) |
 
 Migration from 2.x: UPGRADE-3.0.md. Today's dependents, checked on Packagist on 2026-10-27, still require the 2.x line: kariricode/sanitizer 1.2.3 (`^2.0`) and kariricode/validator 1.0.0 (`^1.0`).
@@ -105,7 +105,7 @@ Migration from 2.x: UPGRADE-3.0.md. Today's dependents, checked on Packagist on 
 | Package | Constraint | Use |
 |---|---|---|
 | php | ^8.4 | runtime: `ReflectionProperty::getRawValue()`, `setRawValue()` and `isVirtual()` |
-| kariricode/contract | ^2.12 | the implemented interfaces and the `Configuration` family (`Runtime` until 5.0.0) |
+| kariricode/contract | ^3.0 | the implemented interfaces and the `Configuration` family (`Runtime` until 5.0.0) |
 
 ## 8. Conformance
 
