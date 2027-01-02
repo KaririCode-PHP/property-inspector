@@ -36,6 +36,8 @@ processor ── applyChanges($dpo, $changes) ───────────�
                                  new instance without constructor · every slot copied once · changes assigned
 ```
 
+In a kariricode/contract container, `Provider\PropertyInspectorServiceProvider` binds both contracts, each to one shared instance, and leaves a contract that the container already has as it is (ADR-016).
+
 ## 3. Contracts and Invariants
 
 The contracts are defined in kariricode/contract, since 2.12.0:

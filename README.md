@@ -81,6 +81,8 @@ and accept this package as their inspector.
   values are read on every call. `clearCache()` empties the cache. Use trusted
   attribute classes, and do not modify an attribute instance in a handler: it
   is shared.
+- **[One provider for a container](#installation).** It binds both services to
+  their contracts, and leaves alone what the application bound itself.
 - **[Failures that say whose they are](docs/adr/ADR-011-exception-model-3-0.md).**
   A wrong declaration or change set raises an exception of this package, with
   a stable code (2503 to 2523), the class and property as typed data, and no
@@ -103,19 +105,21 @@ In an existing Composer project, run:
 composer require kariricode/property-inspector
 ```
 
-If the application has a container, bind the implementations to the contracts
-once:
+If the application has a container, one provider binds both services to their
+contracts:
 
 ```php
 // illustrative — $container is your application's dependency-injection container
-use KaririCode\Contract\Inspection\PropertyChangeApplier;
-use KaririCode\Contract\Inspection\PropertyInspector;
-use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
-use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+use KaririCode\PropertyInspector\Provider\PropertyInspectorServiceProvider;
 
-$container->instance(PropertyInspector::class, new ReflectionPropertyInspector());
-$container->instance(PropertyChangeApplier::class, new ReflectionChangeApplier());
+new PropertyInspectorServiceProvider()->register($container);
 ```
+
+An application on `kariricode/framework` lists it with its other providers: it
+is not discovered from the package
+([ADR-016](docs/adr/ADR-016-a-service-provider-that-the-application-lists.md)).
+A contract that the container has already keeps the implementation that you
+bound.
 
 ## Usage
 
@@ -271,6 +275,8 @@ src/
 │   ├── AttributeAnalyzer.php             internal: cached analysis per class × attribute class
 │   ├── AnalyzedClass.php                 internal Value Object
 │   └── AnalyzedProperty.php              internal Value Object
+├── Provider/
+│   └── PropertyInspectorServiceProvider.php   binds both contracts in a container
 └── Exception/
     ├── PropertyInspectionException.php   marker interface, extends Contract\Exception\Configuration (and Runtime until 5.0.0)
     ├── InspectionFailedException.php     2503, 2506, 2507
@@ -290,6 +296,7 @@ src/
 | Configuration family, typed data, one code per class in 5.0.0 | The family says who fixes it (E-076); a handler reads names, not messages | [ADR-014](docs/adr/ADR-014-specification-4-8-1-the-family-of-a-misuse.md) |
 | P5 by delegation (proposed) | Inspection runs inside a processor's operation | [ADR-012](docs/adr/ADR-012-observability-by-delegation.md) |
 | Instruction lanes for the request path | Validation and sanitization run it for every request (E-078) | [ADR-015](docs/adr/ADR-015-instruction-lanes-for-the-request-path.md) |
+| A provider that the application lists (proposed) | Discovered, it would stop an application that binds the contracts in a provider of its own | [ADR-016](docs/adr/ADR-016-a-service-provider-that-the-application-lists.md) |
 
 ### Specifications
 
@@ -332,11 +339,11 @@ and `$propertyName`.
 
 This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
-The record holds the results of the tests, the static analysis, the complexity checks and the mutation testing. The package has 8 source files and one runtime dependency, `kariricode/contract`.
+The record holds the results of the tests, the static analysis, the complexity checks and the mutation testing. The package has 9 source files and one runtime dependency, `kariricode/contract`.
 
 ## Compatibility
 
-The 5 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). The 3 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 6 public types tagged `@api` are covered: within a major version, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). The 3 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 4.1.3 makes one exception, to correct a wrong result: `applyChanges()` refuses an object that has state outside its declared properties (`ChangeRejectedException`, 2523). 4.1.2 gave a copy without that state, or a copy that failed when you used it. Refused are ([Limits](#limits)):
 
@@ -394,7 +401,7 @@ one grows more than 1% over the baseline committed in
 ## Documentation
 
 - [SPEC-001 — Property Inspection Pipeline](docs/spec/SPEC-001-property-inspection-pipeline.md)
-- [Architecture decision records](docs/adr) (15)
+- [Architecture decision records](docs/adr) (16)
 - [QD-V4110-COMPLIANCE: kariricode/property-inspector 4.1.3](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V4103-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/property-inspector](docs/quality/QD-V480-COMPLIANCE.md)

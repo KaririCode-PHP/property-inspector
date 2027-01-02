@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `Provider\PropertyInspectorServiceProvider` binds both services to their contracts in a
+  kariricode/contract container, where each application wrote the two bindings. It leaves a contract
+  that the container has already as it is. The application lists it: the package does not declare it
+  for discovery
+  ([ADR-016](docs/adr/ADR-016-a-service-provider-that-the-application-lists.md)).
+
 ### Changed
 
 - `kariricode/contract` ^3.0 is required, and 2.x is no longer accepted. This package used none of
